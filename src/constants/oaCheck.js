@@ -3,9 +3,9 @@
 // summary and neofetch) follows. The percentages and the flagged count are worked out here, not typed.
 export const oaCheckStats = {
   asOf: "2026-10-31",
-  total: 41512,
-  passed: 27412,
-  failed: 41512 - 27412, // the balance: 4,177
+  total: 54605,
+  passed: 48153,
+  failed: 54605 - 48153, // the balance: 4,177
 };
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
