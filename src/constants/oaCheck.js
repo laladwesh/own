@@ -2,7 +2,7 @@
 // everything that shows them (the case study's "By the numbers" section, the case-study cards, the
 // summary and neofetch) follows. The percentages and the flagged count are worked out here, not typed.
 export const oaCheckStats = {
-  asOf: "2026-10-31",
+  asOf: "2026-12-10",
   total: 54605,
   passed: 48153,
   failed: 54605 - 48153, // the balance: 4,177
