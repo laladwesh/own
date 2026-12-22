@@ -32,6 +32,7 @@ const SERVICE_HIT_RADIUS = 14;
 const GLOW_TAU_MS = 90; // ~250ms to settle (≈3τ)
 
 const STATUS_FILL = { up: "#5fb49c", degraded: "#e8a33d" };
+const HOVER_COLOR = "#D4892A";
 
 // "Is this empty background?" has to mean "is the mesh actually visible here" — not "is this
 // inside a <section>". A section, nav bar or footer is mostly bare layout space with no
@@ -254,7 +255,23 @@ const MeshBackground = () => {
       ctx.lineWidth = 1;
       ctx.stroke(edges);
 
-      // fills: cursor glow (blue) and broadcast pulses (pink), whichever is stronger per cell
+      // the cursor cell's own edges get a highlight on top of the ordinary ink ones
+      if (cursor.active) {
+        const ci = cursorIndex();
+        const poly = voronoi.cellPolygon(ci);
+        if (poly && poly.length) {
+          const cursorEdge = new Path2D();
+          cursorEdge.moveTo(poly[0][0], poly[0][1]);
+          for (let k = 1; k < poly.length; k++) cursorEdge.lineTo(poly[k][0], poly[k][1]);
+          cursorEdge.closePath();
+          ctx.strokeStyle = HOVER_COLOR;
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 1.4;
+          ctx.stroke(cursorEdge);
+        }
+      }
+
+      // fills: cursor glow (amber) and broadcast pulses (pink), whichever is stronger per cell
       pruneExpiredPulses(now);
       for (let i = 0; i < n; i++) {
         const g = glow.get(i)?.current ?? 0;
@@ -270,7 +287,7 @@ const MeshBackground = () => {
           ctx.fillStyle = "#ff48b0";
           ctx.globalAlpha = p;
         } else {
-          ctx.fillStyle = "#0078bf";
+          ctx.fillStyle = HOVER_COLOR;
           ctx.globalAlpha = g;
         }
         ctx.fill(cell);
@@ -406,13 +423,13 @@ const MeshBackground = () => {
 
       if (delaunay) {
         const ci = cursorIndex();
-        setGlowTarget(ci, 0.1);
+        setGlowTarget(ci, 0.12);
         const hop1 = neighborsOf(ci);
         const hop1Set = new Set(hop1);
-        hop1.forEach((i) => setGlowTarget(i, 0.05));
+        hop1.forEach((i) => setGlowTarget(i, 0.06));
         const hop2 = new Set();
         hop1.forEach((i) => neighborsOf(i).forEach((j) => j !== ci && !hop1Set.has(j) && hop2.add(j)));
-        hop2.forEach((i) => setGlowTarget(i, 0.025));
+        hop2.forEach((i) => setGlowTarget(i, 0.03));
         // fade out anything that was lit but is no longer in range
         for (const [index, g] of glow) {
           if (index === ci || hop1Set.has(index) || hop2.has(index)) continue;

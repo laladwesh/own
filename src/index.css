@@ -41,7 +41,9 @@
 html {
   color-scheme: light;
   scroll-behavior: auto;
-  background-color: var(--bg);
+  /* The page background behind the mesh canvas only — intentionally not --bg, which many
+     components (nav bar, terminal body, button text colour, etc.) also reuse. */
+  background-color: #ddd8cc;
 }
 
 body {
