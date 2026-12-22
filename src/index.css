@@ -407,35 +407,145 @@ input:focus-visible {
   .sidebar { animation: none; }
 }
 
-/* ───────── Oscilloscope background ───────── */
-.scope-bg {
-  position: fixed;
-  inset: 0;
+/* ───────── Topographic background (real GitHub contribution data) ───────── */
+.topo-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
   z-index: -1;
   pointer-events: none;
   background: var(--bg);
+  /* a faint graph-paper base, visible on its own until the live data arrives */
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 28px 28px;
+  opacity: 0.6;
 }
 
-.scope-bg canvas {
+.topo-svg {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
 }
 
-.scope-hud {
+.topo-svg--in {
+  opacity: 1;
+}
+
+.topo-line {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1px;
+  stroke-opacity: 0.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.topo-line--index {
+  stroke-width: 1.3px;
+  stroke-opacity: 0.32;
+}
+
+.topo-peak {
   position: absolute;
-  z-index: 5;
-  font-size: 13px;
-  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translate(-50%, -100%);
   color: var(--muted);
-  white-space: pre;
-  pointer-events: none;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  cursor: default;
+  pointer-events: auto;
 }
 
-.scope-hud--tl { top: 16px; left: 24px; }
-.scope-hud--tr { top: 16px; right: 24px; }
-.scope-hud--mode { top: 16px; right: 88px; }
-.scope-hud--bl { bottom: 16px; left: 24px; }
-.scope-hud--br { bottom: 16px; right: 24px; }
+.topo-peak-mark {
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.topo-peak-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.topo-peak-date {
+  color: var(--faint);
+  font-size: 10px;
+}
+
+.topo-peak-card {
+  position: absolute;
+  bottom: 100%;
+  width: max-content;
+  max-width: 220px;
+  margin-bottom: 6px;
+  padding: 6px 10px;
+  color: var(--text);
+  font-size: 11px;
+  white-space: normal;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.topo-peak-card a {
+  color: inherit;
+}
+
+.topo-peak:hover .topo-peak-card,
+.topo-peak:focus-within .topo-peak-card {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.topo-here {
+  position: absolute;
+  margin: 0;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.topo-legend {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  margin: 0;
+  color: var(--faint);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .topo-peak,
+  .topo-here {
+    font-size: 10px;
+  }
+
+  .topo-legend {
+    right: 8px;
+    bottom: 8px;
+    max-width: 70vw;
+    font-size: 9px;
+    white-space: normal;
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topo-svg {
+    transition: none;
+  }
+}
 
 /* ───────── Terminal output ───────── */
 .term-run,

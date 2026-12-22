@@ -6,8 +6,10 @@
  * process' environment, responses are cached (CACHE_TTL_MS, default 15 min) and
  * the last good response is served if GitHub fails.
  *
- *   GET /stats   profile numbers, contribution calendar, languages
- *   GET /prs     pull requests in the repos listed in repos.json
+ *   GET /stats     profile numbers, contribution calendar, languages
+ *   GET /prs       pull requests in the repos listed in repos.json
+ *   GET /calendar  weekly contribution totals, all years (for the topographic background)
+ *   GET /deploy    latest deploy workflow run
  *   GET /health
  *
  * Env: GITHUB_TOKEN (required), GITHUB_USERNAME, PORT (4002), ALLOWED_ORIGINS
@@ -15,7 +17,8 @@
  */
 import express from "express";
 import cors from "cors";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 // Minimal .env loader. GITHUB_TOKEN can live in server/github-api/.env or, if it is not
 // there (or empty), in the project's root .env (e.g. ~/portfolio/.env on the server). Real
@@ -124,9 +127,7 @@ const PR_QUERY = `
         ... on PullRequest { id title state number createdAt url additions deletions }
       }
     }
-  }`;
-
-async function fetchPrs() {
+  }`;async function fetchPrs() {
   const q = `is:pr author:${USERNAME} sort:created-desc ${REPOS.map((r) => `repo:${r}`).join(" ")}`;
   const nodes = [];
   let after = null;
@@ -159,6 +160,82 @@ async function fetchPrs() {
   };
 }
 
+// ── calendar: weekly contribution totals, every year, for the topographic background ────────
+// contributionsCollection only accepts spans of up to a year, so this fetches one year at a
+// time from the account's creation year to now, then groups days into Sunday-start weeks the
+// same way GitHub's own calendar does.
+const CREATED_QUERY = `query($login: String!) { user(login: $login) { createdAt } }`;
+const CALENDAR_YEAR_QUERY = `
+  query($login: String!, $from: DateTime!, $to: DateTime!) {
+    user(login: $login) {
+      contributionsCollection(from: $from, to: $to) {
+        contributionCalendar { weeks { contributionDays { date contributionCount } } }
+      }
+    }
+  }`;
+
+async function fetchCalendarLive() {
+  const { user: creator } = await gql(CREATED_QUERY, { login: USERNAME });
+  const startYear = new Date(creator.createdAt).getUTCFullYear();
+  const endYear = new Date().getUTCFullYear();
+
+  const dayTotals = new Map();
+  for (let y = startYear; y <= endYear; y++) {
+    const from = `${y}-01-01T00:00:00Z`;
+    const to = y === endYear ? new Date().toISOString() : `${y}-12-31T23:59:59Z`;
+    const { user } = await gql(CALENDAR_YEAR_QUERY, { login: USERNAME, from, to });
+    for (const week of user.contributionsCollection.contributionCalendar.weeks) {
+      for (const day of week.contributionDays) {
+        dayTotals.set(day.date, (dayTotals.get(day.date) ?? 0) + day.contributionCount);
+      }
+    }
+  }
+
+  const byWeek = new Map();
+  for (const [date, count] of dayTotals) {
+    const d = new Date(`${date}T00:00:00Z`);
+    const weekStart = new Date(d);
+    weekStart.setUTCDate(d.getUTCDate() - d.getUTCDay());
+    const key = weekStart.toISOString().slice(0, 10);
+    byWeek.set(key, (byWeek.get(key) ?? 0) + count);
+  }
+
+  let weeks = [...byWeek.entries()].map(([date, total]) => ({ date, total })).sort((a, b) => (a.date < b.date ? -1 : 1));
+  const firstActive = weeks.findIndex((w) => w.total > 0);
+  if (firstActive > 0) weeks = weeks.slice(firstActive); // trim leading zero weeks before any real activity
+  return weeks;
+}
+
+const CALENDAR_TTL = 3 * 60 * 60 * 1000; // 3h — stale-while-revalidate, see the route below
+const CALENDAR_CACHE_FILE = new URL("./.calendar-cache.json", import.meta.url);
+const hashOf = (weeks) => createHash("sha1").update(JSON.stringify(weeks)).digest("hex").slice(0, 10);
+
+let calendarState = { weeks: null, updatedAt: 0, hash: null };
+let calendarRefreshing = false;
+
+try {
+  calendarState = JSON.parse(readFileSync(CALENDAR_CACHE_FILE, "utf-8"));
+  console.log(`[github-api] calendar: loaded persisted cache from ${new Date(calendarState.updatedAt).toISOString()}`);
+} catch {
+  /* no persisted cache yet — the first request will populate one */
+}
+
+async function refreshCalendar() {
+  if (calendarRefreshing) return;
+  calendarRefreshing = true;
+  console.log("[github-api] calendar: refreshing from GitHub…");
+  try {
+    const weeks = await fetchCalendarLive();
+    calendarState = { weeks, updatedAt: Date.now(), hash: hashOf(weeks) };
+    writeFileSync(CALENDAR_CACHE_FILE, JSON.stringify(calendarState));
+    console.log(`[github-api] calendar: refreshed — ${weeks.length} weeks, hash ${calendarState.hash}`);
+  } catch (err) {
+    console.error(`[github-api] calendar: refresh failed (${err.message})`, err.cause ?? "");
+  } finally {
+    calendarRefreshing = false;
+  }
+}
+
 // ── cache with stale-on-error fallback ───────────────────────────────────
 const caches = new Map();
 const inflight = new Map();
@@ -189,7 +266,22 @@ async function cached(key, loader, ttl = TTL) {
 }
 
 const app = express();
+app.set("trust proxy", true); // nginx sets X-Forwarded-For; needed for the rate limiter below
 app.use(cors({ origin: ORIGINS }));
+
+// Simple per-IP sliding window: 30 requests/minute. Nothing persists across a restart.
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX = 30;
+const hits = new Map();
+app.use((req, res, next) => {
+  const now = Date.now();
+  const arr = (hits.get(req.ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+  arr.push(now);
+  hits.set(req.ip, arr);
+  if (arr.length > RATE_MAX) return res.status(429).json({ error: "rate limited" });
+  next();
+});
+
 app.get("/health", (_req, res) => res.json({ ok: true }));
 
 const route = (path, key, loader) =>
@@ -240,6 +332,23 @@ app.get("/deploy", async (_req, res) => {
     console.error(`[github-api] deploy: ${err.message}`);
     res.status(502).json({ error: "github unavailable" });
   }
+});
+
+// GET /calendar: weekly contribution totals for the topographic background. Always answers
+// from cache immediately (even if stale); a stale cache triggers one background refresh.
+app.get("/calendar", async (_req, res) => {
+  if (!calendarState.weeks) await refreshCalendar(); // first ever request on this process: wait once
+  else if (Date.now() - calendarState.updatedAt > CALENDAR_TTL) refreshCalendar(); // fire and forget
+
+  if (!calendarState.weeks) return res.status(503).json({ error: "calendar unavailable" });
+
+  res.set("Cache-Control", "public, max-age=600");
+  res.json({
+    weeks: calendarState.weeks,
+    hash: calendarState.hash,
+    updatedAt: new Date(calendarState.updatedAt).toISOString(),
+    stale: Date.now() - calendarState.updatedAt > CALENDAR_TTL,
+  });
 });
 
 app.listen(PORT, "127.0.0.1", () => console.log(`[github-api] listening on 127.0.0.1:${PORT}`));

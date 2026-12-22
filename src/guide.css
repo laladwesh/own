@@ -659,14 +659,6 @@ html[data-tune="human"] .explain-btn--dark {
   }
 }
 
-@media (max-width: 599px) {
-  /* the scope readout drops under RUN so it does not run into the channel labels */
-  .scope-hud--mode {
-    top: 34px;
-    right: 24px;
-  }
-}
-
 
 /* ═════════ the bubble: tty on the left, the text and buttons on the right ═════════ */
 .guide-stage,

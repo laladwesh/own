@@ -14,7 +14,8 @@ import whoami from "./whoami.js";
 import neofetch from "./neofetch.js";
 import git from "./git.js";
 import hire from "./hire.js";
-import scope from "./scope.js";
+import bg from "./bg.js";
+import map from "./map.js";
 import resistor from "./resistor.js";
 import bin from "./bin.js";
 import hex from "./hex.js";
@@ -23,7 +24,6 @@ import snake from "./snake.js";
 import sudo from "./sudo.js";
 import rm from "./rm.js";
 import date from "./date.js";
-import overdrive from "./overdrive.js";
 import kubectl from "./kubectl.js";
 import docker from "./docker.js";
 import gh from "./gh.js";
@@ -78,13 +78,13 @@ import follow from "./follow.js";
 
 export const commands = [
   help, man, ls, cd, pwd, cat, tree, open, history, clear, autoclear, tuneCmd, explainCmd, glossaryCmd, exit,
-  whoami, neofetch, git, hire, journalctl, incidents, ghostOa, oaCheck, agnigarh, notesCmd, nowCmd, replay, status, who, presenceCmd, wall,
+  whoami, neofetch, git, hire, bg, map, journalctl, incidents, ghostOa, oaCheck, agnigarh, notesCmd, nowCmd, replay, status, who, presenceCmd, wall,
   kubectl, docker, gh, systemctl, helm, terraform, uptime, top,
-  scope, resistor, bin, hex, ohm,
+  resistor, bin, hex, ohm,
   grep, wc, head, sort, theme,
   deploy, htop, ssh, tour, ping, curl, hi,
   snake, typespeed, achievements,
-  sudo, rm, date, daemonCmd, daemonsay, fortune, vim, overdrive,
+  sudo, rm, date, daemonCmd, daemonsay, fortune, vim,
   kill, chmod, make, sleepCmd, attend, sl, gti, tty, follow,
 ];
 
