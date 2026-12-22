@@ -33,8 +33,23 @@ const GLOW_TAU_MS = 90; // ~250ms to settle (≈3τ)
 
 const STATUS_FILL = { up: "#5fb49c", degraded: "#e8a33d" };
 
-const CONTENT_SELECTOR =
-  'section, footer, nav, .fs-window, .sheet-paper, .cs-card, .pass, .ds, button, a, input, textarea, select, [role="button"], .term-wrap, .daemon-bubble, .guide';
+// "Is this empty background?" has to mean "is the mesh actually visible here" — not "is this
+// inside a <section>". A section, nav bar or footer is mostly bare layout space with no
+// background of its own; only its actual cards/devices (and anything interactive) block the
+// cursor. Checked generically (computed background opacity), not a hand-maintained class list,
+// so it can't drift out of sync with the CSS the way a fixed selector did.
+const isInteractive = (el) => {
+  const t = el.tagName;
+  return t === "A" || t === "BUTTON" || t === "INPUT" || t === "TEXTAREA" || t === "SELECT" || el.getAttribute("role") === "button" || el.tabIndex >= 0;
+};
+const isOpaqueBg = (el) => {
+  const bg = getComputedStyle(el).backgroundColor;
+  const m = bg.match(/rgba?\(([^)]+)\)/);
+  if (!m) return false;
+  const parts = m[1].split(",").map(Number);
+  const alpha = parts.length === 4 ? parts[3] : 1;
+  return alpha >= 0.98;
+};
 
 const seedFromCommit = () => hashOf(BUILD.sha || "dev");
 
@@ -101,14 +116,19 @@ const MeshBackground = () => {
         .catch(() => {});
     };
 
-    // ───── content rects, so "is this empty background" is pure arithmetic ─────
+    // ───── content rects, so "is this empty background" is pure arithmetic per move ─────
+    // Runs only on mount, resize and scroll-end (never per-frame): walks every element once,
+    // keeping only the ones that actually paint something solid (or are interactive).
     const measureContentRects = () => {
       const rects = [];
-      document.querySelectorAll(CONTENT_SELECTOR).forEach((el) => {
+      const all = document.querySelectorAll("body *");
+      for (const el of all) {
+        if (el === canvas || el.closest(".mesh-bg, .mesh-tooltip")) continue;
         const r = el.getBoundingClientRect();
-        if (r.width === 0 || r.height === 0) return;
+        if (r.width === 0 || r.height === 0) continue;
+        if (!isInteractive(el) && !isOpaqueBg(el)) continue;
         rects.push({ top: r.top + window.scrollY, bottom: r.bottom + window.scrollY, left: r.left, right: r.right });
-      });
+      }
       contentRects.current = rects;
     };
     const isOverContent = (clientX, worldY) => {
