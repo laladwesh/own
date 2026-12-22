@@ -408,231 +408,264 @@ input:focus-visible {
 }
 
 /* ───────── Background: "Full stack, literally" — network trace, section source, hexdump ─────────
-   All three layers are decorative margin ink: JetBrains Mono, low opacity, riso blue/pink for
-   highlights only. Content always sits on solid paper (.section, sheets); these never render
-   under them. */
-.fullstack-layer {
+   Real device windows (same chrome as the small terminal devices elsewhere: dark body, 1px
+   border, 3-dot title bar, soft shadow), full opacity. A side-margin collage on wide desktops,
+   full-width bands between sections everywhere else. Content sheets are never touched by any of
+   this — they stay 100% opaque paper, as elsewhere on the site. */
+.fs-window {
   font-family: var(--mono, "JetBrains Mono", monospace);
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--text);
-  opacity: 0.38;
-  pointer-events: none;
-}
-
-.fullstack-layer a,
-.fullstack-layer button {
-  pointer-events: auto;
-}
-
-/* Layer B: live request trace, top margin */
-.fullstack-trace {
-  position: fixed;
-  top: 96px;
-  left: 12px;
-  width: 270px;
-  max-height: 60vh;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #e6e6e6;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 4px;
+  box-shadow: 0 20px 40px -12px rgba(26, 26, 26, 0.35), 0 2px 4px rgba(26, 26, 26, 0.15);
   overflow: hidden;
-  z-index: 1;
 }
 
-.fullstack-trace-head {
-  margin: 0 0 6px;
-  color: var(--muted);
-  opacity: 1;
+.fs-window-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-bottom: 1px solid #2a2a2a;
+  background: #1a1a1a;
 }
 
-.fullstack-trace-axis {
+.fs-window-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background: #5a5a5a;
+  flex: 0 0 auto;
+}
+
+.fs-window-title {
+  margin-left: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #8a8a8a;
+  font-size: 10.5px;
+}
+
+.fs-window-body {
+  padding: 10px 12px;
+  max-height: 230px;
+  overflow: hidden;
+}
+
+.fs-window-footer {
+  padding: 5px 12px;
+  border-top: 1px solid #2a2a2a;
+  background: #1a1a1a;
+  color: #8a8a8a;
+  font-size: 10px;
+}
+
+/* ───── trace window ───── */
+.fs-trace-axis {
   position: relative;
   height: 14px;
-  border-bottom: 1px dashed var(--border);
+  border-bottom: 1px dashed #2a2a2a;
   margin-bottom: 4px;
 }
 
-.fullstack-trace-tick {
+.fs-trace-tick {
   position: absolute;
   top: 0;
   font-size: 9px;
-  color: var(--muted);
+  color: #8a8a8a;
   transform: translateX(-50%);
 }
 
-.fullstack-span-row {
-  position: relative;
+.fs-trace-row {
   display: flex;
   align-items: center;
   gap: 6px;
   height: 16px;
 }
 
-.fullstack-span-name {
-  width: 108px;
+.fs-trace-name {
+  width: 112px;
   flex: 0 0 auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: #e6e6e6;
 }
 
-.fullstack-span-track {
+.fs-trace-track {
   position: relative;
   flex: 1 1 auto;
   height: 6px;
 }
 
-.fullstack-span-bar {
+.fs-trace-bar {
   position: absolute;
   top: 0;
   height: 6px;
   border-radius: 1px;
   background: #0078bf;
-  pointer-events: auto;
-  cursor: default;
+  transition: width 0.5s ease-out;
 }
 
-.fullstack-span-bar--api {
+.fs-trace-bar--api {
   background: #ff48b0;
 }
 
-.fullstack-span-bar:hover,
-.fullstack-span-bar:focus-visible {
-  filter: brightness(0.7) saturate(1.4);
-}
-
-.fullstack-span-ms {
-  width: 44px;
+.fs-trace-ms {
+  width: 42px;
   flex: 0 0 auto;
   text-align: right;
+  color: #8a8a8a;
 }
 
-.fullstack-span-card {
-  position: absolute;
-  left: 0;
-  top: 100%;
-  z-index: 2;
-  width: 220px;
-  margin-top: 4px;
-  padding: 6px 8px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  opacity: 1;
-  color: var(--text);
-}
-
-/* Layer A: each section's own source, side margin, tracks scroll */
-.fullstack-code-rail {
-  position: fixed;
-  top: 50%;
-  right: 14px;
-  transform: translateY(-50%);
-  width: 300px;
-  max-height: 70vh;
-  overflow: hidden;
-  z-index: 1;
-}
-
-.fullstack-code-path {
-  margin: 0 0 4px;
-  color: var(--muted);
-  opacity: 1;
-}
-
-.fullstack-code-ms {
-  margin: 0 0 6px;
-  color: var(--muted);
-  opacity: 1;
-}
-
-.fullstack-code-line {
+/* ───── editor window ───── */
+.fs-code-line {
   display: flex;
   gap: 8px;
   white-space: pre;
 }
 
-.fullstack-code-gutter {
+.fs-code-gutter {
   width: 2.2ch;
   flex: 0 0 auto;
   text-align: right;
-  color: var(--muted);
+  color: #5a5a5a;
 }
 
-.fullstack-code-line:hover .fullstack-code-gutter,
-.fullstack-code-line:hover .fullstack-code-text {
-  color: var(--text);
-  opacity: 1;
+.fs-code-line:hover {
+  background: rgba(255, 255, 255, 0.06);
 }
 
-.fullstack-code-line:hover {
-  background: rgba(232, 163, 61, 0.22);
+.fs-tok-kw {
+  color: #ff6fbf;
 }
 
-.fullstack-code-link {
-  color: inherit;
-  text-decoration: none;
+.fs-tok-str {
+  color: #e8a33d;
 }
 
-@media (max-width: 1499px) {
-  .fullstack-code-rail {
-    display: none;
-  }
+.fs-tok-cm {
+  color: #7a7a7a;
+  font-style: italic;
 }
 
-/* Layer C: hexdump of the built bundle, lower margins */
-.fullstack-hex {
-  position: fixed;
-  left: 12px;
-  bottom: 16px;
-  width: 300px;
-  max-height: 40vh;
-  overflow: hidden;
-  z-index: 1;
+.fs-tok-tag {
+  color: #5aa9e6;
 }
 
-.fullstack-hex-head {
-  margin: 0 0 4px;
-  color: var(--muted);
-  opacity: 1;
-}
-
-.fullstack-hex-row {
+/* ───── xxd window ───── */
+.fs-hex-row {
   display: flex;
   gap: 8px;
   white-space: pre;
 }
 
-.fullstack-hex-offset {
-  color: var(--muted);
+.fs-hex-offset {
+  color: #7a7a7a;
 }
 
-.fullstack-hex-byte {
+.fs-hex-ascii {
+  color: #e8a33d;
+}
+
+.fs-hex-byte {
   cursor: default;
 }
 
-.fullstack-hex-byte:hover,
-.fullstack-hex-byte--on,
-.fullstack-hex-ascii--on {
-  color: #ff48b0;
-  opacity: 1;
+.fs-hex-byte:hover,
+.fs-hex-byte--on,
+.fs-hex-ascii--on {
+  color: #ff48b0 !important;
+}
+
+/* ───── side-margin collage (≥1280px) ───── */
+.fs-collage {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+  display: none;
+}
+
+.fs-collage-item {
+  position: absolute;
+  pointer-events: auto;
+}
+
+@media (min-width: 1280px) {
+  .fs-collage {
+    display: block;
+  }
+}
+
+/* ───── full-width bands (all ≥768px) ───── */
+.fs-band {
+  position: relative;
+  display: none;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  min-height: 160px;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px 24px;
+  overflow: hidden;
+}
+
+.fs-band-window {
+  flex: 0 0 auto;
+}
+
+.fs-band-window--wide {
+  width: min(900px, 90vw);
+}
+
+.fs-band-window--small {
+  width: 260px;
+}
+
+@media (min-width: 768px) {
+  .fs-band {
+    display: flex;
+  }
+
+  .fs-band--mid .fs-band-window:nth-child(3) {
+    margin-left: -32px;
+    transform: rotate(1deg);
+  }
+
+  .fs-band--bottom .fs-band-window--small {
+    margin-left: -24px;
+    transform: rotate(-1deg);
+  }
 }
 
 @media (max-width: 767px) {
-  .fullstack-code-rail,
-  .fullstack-hex {
-    display: none;
+  .fs-band {
+    display: flex;
+    min-height: 0;
+    padding: 16px 12px;
   }
 
-  .fullstack-trace {
-    position: static;
-    width: auto;
-    max-height: none;
-    margin: 16px 6px 0;
-    opacity: 0.5;
+  .fs-band-window {
+    width: 100% !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  .fs-band-window--mobile-hide {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fullstack-span-bar,
-  .fullstack-code-line,
-  .fullstack-hex-byte {
+  .fs-trace-bar {
     transition: none;
   }
 }
