@@ -1,9 +1,15 @@
 import { fmtNum, oaCheckStats } from "../constants/oaCheck";
+import { fmtDate, placements } from "../constants/placements";
 import { Link } from "react-router-dom";
 import { caseStudies, shortTitle } from "../lib/caseStudies";
 import SectionHeading from "./SectionHeading";
 import AtHome from "./AtHome";
 import { atHomeBySlug } from "../constants/explain";
+
+const CARD_STATS = {
+  "oa-check": `${fmtNum(oaCheckStats.total)} checks run`,
+  "placement-season-2026": `${fmtNum(placements.latest.placed)} placed in Phase 1 · as of ${fmtDate(placements.latest.asOf)}`,
+};
 
 // Homepage section: one card per case study in src/content/case-studies/.
 const CaseStudies = () => {
@@ -33,7 +39,7 @@ const CaseStudies = () => {
               <Link to={`/projects/${s.slug}`}>{s.title}</Link>
             </h3>
             <p className="cs-card-summary">{s.summary}</p>
-            {s.slug === "oa-check" && <p className="cs-card-stat">{fmtNum(oaCheckStats.total)} checks run</p>}
+            {CARD_STATS[s.slug] && <p className="cs-card-stat">{CARD_STATS[s.slug]}</p>}
             <AtHome text={atHomeBySlug[s.slug]} />
             <ul className="drawer-stack cs-card-stack" aria-label="Stack">
               {(s.stack ?? []).map((t) => (

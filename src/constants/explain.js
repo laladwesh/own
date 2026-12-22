@@ -144,6 +144,8 @@ export const notes = {
   lucknow: "where I'm from",
   guwahati: "where I studied and built everything (each lit window is one of my live servers)",
   gurugram: "where I'm going next",
+  placementsBoard: "this is the real result of this year's first placement phase",
+  gateScanner: "made-up scans, to show the idea without showing anyone's real result",
 };
 
 // "How I'd explain this at home": one warm line for the main sections.
@@ -164,4 +166,5 @@ export const atHomeBySlug = {
   "intern-portal": "The Intern Portal is like one office window that every student, company and coordinator shares during internship season.",
   "dday-live-portal": "D-Day is like a live scoreboard at a stadium, except it shows placement offers as they happen.",
   "status-monitor": "The Status Monitor is like a smoke alarm for my servers, with a public board that says if something is wrong.",
+  "placement-season-2026": "This season, walk-ins and the door into interviews both moved off paper and onto one shared system that always agrees with itself.",
 };

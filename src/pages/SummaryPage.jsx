@@ -5,6 +5,7 @@ import PixelPrinter from "../components/PixelPrinter";
 import { aboutMe, experiences, socialMedia } from "../constants";
 import { now } from "../constants/now";
 import { fmtNum, oaCheckStats } from "../constants/oaCheck";
+import { placements } from "../constants/placements";
 import { atHomeBySlug } from "../constants/explain";
 import { QR_PATH, QR_SIZE } from "../constants/qr";
 import { caseStudies, shortTitle } from "../lib/caseStudies";
@@ -86,7 +87,7 @@ const DataSheet = () => {
           {built.map((s) => (
             <li key={s.slug}>
               <p>
-                <strong>{shortTitle(s)}.</strong> {s.summary}{s.slug === "oa-check" ? ` ${fmtNum(oaCheckStats.total)} laptop checks run; looks back 2h, start window + spot-checks.` : ""}
+                <strong>{shortTitle(s)}.</strong> {s.summary}{s.slug === "oa-check" ? ` ${fmtNum(oaCheckStats.total)} laptop checks run; looks back 2h, start window + spot-checks.` : ""}{s.slug === "placement-season-2026" ? ` ${fmtNum(placements.latest.placed)} placed in Phase 1 so far.` : ""}
               </p>
               <p className="ds-home">{atHomeBySlug[s.slug]}</p>
             </li>

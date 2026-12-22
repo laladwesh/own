@@ -6,7 +6,7 @@ import { SHOW_DRAFTS, isDraftText } from "./drafts.js";
 import files from "virtual:case-studies";
 
 // The order the case studies appear in; anything not listed goes last.
-const ORDER = ["oa-check", "intern-portal", "dday-live-portal", "status-monitor"];
+const ORDER = ["placement-season-2026", "oa-check", "intern-portal", "dday-live-portal", "status-monitor"];
 const rank = (slug) => (ORDER.includes(slug) ? ORDER.indexOf(slug) : ORDER.length);
 
 // "OA Check: checking hundreds of laptops..." -> "OA Check"

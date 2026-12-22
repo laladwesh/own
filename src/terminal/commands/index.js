@@ -76,10 +76,13 @@ import attend from "./attend.js";
 import sl from "./sl.js";
 import gti from "./gti.js";
 import follow from "./follow.js";
+import placementsCmd from "./placements.js";
+import gateCmd from "./gate.js";
 
 export const commands = [
   help, man, ls, cd, pwd, cat, tree, open, history, clear, autoclear, tuneCmd, explainCmd, glossaryCmd, exit,
   whoami, neofetch, git, hire, bg, map, route, journalctl, incidents, ghostOa, oaCheck, agnigarh, notesCmd, nowCmd, replay, status, who, presenceCmd, wall,
+  placementsCmd, gateCmd,
   kubectl, docker, gh, systemctl, helm, terraform, uptime, top,
   resistor, bin, hex, ohm,
   grep, wc, head, sort, theme,

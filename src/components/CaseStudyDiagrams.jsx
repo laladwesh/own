@@ -3,6 +3,8 @@
 
 import OaCheckNumbers from "./OaCheckNumbers";
 import OaGapPlain from "./OaGapPlain";
+import SplitFlapBoard from "./SplitFlapBoard";
+import GateScanner from "./GateScanner";
 
 const INK = "currentColor";
 
@@ -362,6 +364,26 @@ const StatusMonitor = () => (
   </figure>
 );
 
+// ───────────── Placement season 2026: three systems, one source ─────────────
+const PlacementThreeSystems = () => (
+  <figure
+    className="diagram diagram--wide"
+    role="img"
+    aria-label="Three systems, one source. The placement portal is the one source of truth. A signed sync keeps the live Phase-1 dashboard in step with it, and an authenticated integration layer does the same for the CCD mobile app, so a walk-in or a gate check shows up in all three within moments."
+  >
+    <svg className="diag-svg diag-wide" viewBox="0 0 800 220" aria-hidden="true">
+      <defs>
+        <Arrow id="pts-w" />
+      </defs>
+      <Box x={300} y={14} w={200} h={56} a="Placement portal" b="the one source of truth" />
+      <Box x={40} y={150} w={210} h={56} a="Live Phase-1 dashboard" b="signed portal sync" />
+      <Box x={550} y={150} w={210} h={56} a="CCD mobile app" b="authenticated integration" />
+      <Line d="M360 70 L170 150" marker="pts-w" />
+      <Line d="M440 70 L650 150" marker="pts-w" />
+    </svg>
+  </figure>
+);
+
 export const CASE_DIAGRAMS = {
   "oa-check-flow": OaCheckFlow,
   "oa-check-numbers": OaCheckNumbers,
@@ -369,4 +391,7 @@ export const CASE_DIAGRAMS = {
   "dday-flow": DdayFlow,
   "intern-portal-roles": InternPortalRoles,
   "status-monitor": StatusMonitor,
+  "placement-three-systems": PlacementThreeSystems,
+  "placement-splitflap": SplitFlapBoard,
+  "placement-gate-scanner": GateScanner,
 };

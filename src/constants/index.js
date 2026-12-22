@@ -234,8 +234,24 @@ export const experiences = [
             text: "Managing all CCD portals, server infrastructure and technical operations for the Centre for Career Development, IIT Guwahati — overseeing 10+ live platforms and ensuring uptime during critical timings.",
             link: "https://iitg.ac.in/dday/team",
           },
+          {
+            text: "Moved walk-in additions off paper and onto the portals for placement season 2026 — a POC-facing add with live eligibility checks, and a one-time, password-protected review link for the JAF-specific case.",
+            link: "",
+          },
+          {
+            text: "Built a gated interview-floor check: an app-integration endpoint that clears a student at the door only if they're currently shortlisted or waitlisted somewhere, and not already placed.",
+            link: "",
+          },
+          {
+            text: "Scaled the placement backend to PM2 cluster mode (8 worker instances, 3GB heap each) and batched the season's heaviest writes, after a 16-instance attempt overloaded the shared database instead of speeding it up.",
+            link: "",
+          },
+          {
+            text: "placement-season-2026 · phase 1 ✓ · phase 2 queued",
+            link: "",
+          },
         ],
-        relatedProjects: ["oa-check"],
+        relatedProjects: ["placement-season-2026", "oa-check"],
       },
       {
         title: "Software Developer Intern (Summer)",
