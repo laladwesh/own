@@ -3,7 +3,9 @@ import { useLocation } from "react-router-dom";
 import DeployLine from "./DeployLine";
 import FollowDevice from "./FollowDevice";
 import Invite from "./Invite";
+import PencilNote from "./PencilNote";
 import { ghLink } from "../lib/follow";
+import { BUILD } from "../lib/deploy";
 
 // A pixel heart in the same style as the daemon, drawn in the ink colour.
 const HEART = [
@@ -63,6 +65,10 @@ const Footer = () => {
       </p>
       <p className="footer-credit">
         Made with <Heart /> by Avinash and <ClaudeCodeMark />
+      </p>
+      <p className="footer-pattern">
+        <PencilNote id="truchet" />
+        pattern seed: {BUILD.sha} &middot; truchet, 1704 &middot; re-drawn on every deploy
       </p>
     </footer>
   );

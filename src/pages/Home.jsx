@@ -1,10 +1,8 @@
-import { useRef } from "react";
 import styles from "../style";
 import { homeSeo } from "../lib/seo";
 import { useSeo } from "../lib/useSeo";
 import { GlossScope } from "../components/Gloss";
-import SectionCodeCollage from "../fullstack/SectionCodeCollage";
-import { TopBand, MidBand, BottomBand } from "../fullstack/Bands";
+import TraceWindow from "../fullstack/TraceWindow";
 import {
   Hero,
   DeploymentPass,
@@ -25,16 +23,15 @@ import {
 
 const Home = () => {
   useSeo(homeSeo);
-  const rootRef = useRef(null);
   return (
-  <div ref={rootRef} style={{ position: "relative" }}>
-    <SectionCodeCollage rootRef={rootRef} />
-
+  <>
     <div className="pt-[80px]">
       <Hero />
     </div>
 
-    <TopBand />
+    <div className="hero-trace">
+      <TraceWindow compact />
+    </div>
 
     <main className={`${styles.paddingX} flex justify-center`}>
       <div className={styles.boxWidth}>
@@ -53,13 +50,6 @@ const Home = () => {
         <GlossScope>
           <Deployments />
         </GlossScope>
-      </div>
-    </main>
-
-    <MidBand />
-
-    <main className={`${styles.paddingX} flex justify-center`}>
-      <div className={styles.boxWidth}>
         <GlossScope>
           <CaseStudies />
         </GlossScope>
@@ -89,9 +79,7 @@ const Home = () => {
         </GlossScope>
       </div>
     </main>
-
-    <BottomBand />
-  </div>
+  </>
   );
 };
 

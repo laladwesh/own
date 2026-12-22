@@ -522,146 +522,27 @@ input:focus-visible {
   color: #8a8a8a;
 }
 
-/* ───── editor window ───── */
-.fs-code-line {
+/* ───── the one kept trace window, near the hero terminal ───── */
+.hero-trace {
   display: flex;
-  gap: 8px;
-  white-space: pre;
-}
-
-.fs-code-gutter {
-  width: 2.2ch;
-  flex: 0 0 auto;
-  text-align: right;
-  color: #5a5a5a;
-}
-
-.fs-code-line:hover {
-  background: rgba(255, 255, 255, 0.06);
-}
-
-.fs-tok-kw {
-  color: #ff6fbf;
-}
-
-.fs-tok-str {
-  color: #e8a33d;
-}
-
-.fs-tok-cm {
-  color: #7a7a7a;
-  font-style: italic;
-}
-
-.fs-tok-tag {
-  color: #5aa9e6;
-}
-
-/* ───── xxd window ───── */
-.fs-hex-row {
-  display: flex;
-  gap: 8px;
-  white-space: pre;
-}
-
-.fs-hex-offset {
-  color: #7a7a7a;
-}
-
-.fs-hex-ascii {
-  color: #e8a33d;
-}
-
-.fs-hex-byte {
-  cursor: default;
-}
-
-.fs-hex-byte:hover,
-.fs-hex-byte--on,
-.fs-hex-ascii--on {
-  color: #ff48b0 !important;
-}
-
-/* ───── side-margin collage (≥1280px) ───── */
-.fs-collage {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 0;
-  overflow: visible;
-  pointer-events: none;
-  z-index: 1;
-  display: none;
-}
-
-.fs-collage-item {
-  position: absolute;
-  pointer-events: auto;
-}
-
-@media (min-width: 1280px) {
-  .fs-collage {
-    display: block;
-  }
-}
-
-/* ───── full-width bands (all ≥768px) ───── */
-.fs-band {
-  position: relative;
-  display: none;
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  min-height: 160px;
-  align-items: center;
   justify-content: center;
-  gap: 24px;
-  padding: 24px 24px;
-  overflow: hidden;
+  margin: 24px auto 0;
+  padding: 0 24px;
 }
 
-.fs-band-window {
-  flex: 0 0 auto;
+.hero-trace .fs-window {
+  width: min(420px, 100%);
 }
 
-.fs-band-window--wide {
-  width: min(900px, 90vw);
-}
-
-.fs-band-window--small {
-  width: 260px;
-}
-
-@media (min-width: 768px) {
-  .fs-band {
-    display: flex;
-  }
-
-  .fs-band--mid .fs-band-window:nth-child(3) {
-    margin-left: -32px;
-    transform: rotate(1deg);
-  }
-
-  .fs-band--bottom .fs-band-window--small {
-    margin-left: -24px;
-    transform: rotate(-1deg);
-  }
-}
-
-@media (max-width: 767px) {
-  .fs-band {
-    display: flex;
-    min-height: 0;
-    padding: 16px 12px;
-  }
-
-  .fs-band-window {
-    width: 100% !important;
-    margin: 0 !important;
-    transform: none !important;
-  }
-
-  .fs-band-window--mobile-hide {
-    display: none;
-  }
+/* ───── Truchet background: generative pipes, seeded by the latest commit ─────
+   One fixed, full-viewport canvas behind everything. Content sheets stay fully opaque, so
+   nothing here ever needs to avoid them visually — they simply paint over it. */
+.truchet-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
 }
 
 @media (prefers-reduced-motion: reduce) {
