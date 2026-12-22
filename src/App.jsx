@@ -10,7 +10,7 @@ import Guide from "./guide/Guide";
 import { GlossHost } from "./components/Gloss";
 import { Navbar, Footer } from "./components";
 import Home from "./pages/Home";
-import TruchetBackground from "./fullstack/TruchetBackground";
+import MeshBackground from "./fullstack/MeshBackground";
 import { checkOpaqueSurfaces } from "./lib/opacityCheck";
 // Pages other than the homepage load on demand, so the first visit downloads less.
 const IncidentsIndex = lazy(() => import("./pages/IncidentsIndex"));
@@ -34,7 +34,7 @@ const App = () => {
   return (
     <MotionConfig reducedMotion="user">
       <div className="w-full">
-        <TruchetBackground />
+        <MeshBackground />
         <a href={pathname === "/" ? "#home" : "#content"} className="skip-link">Skip to content</a>
         <Daemon />
         <FollowSign />

@@ -142,7 +142,7 @@ export const notes = {
   follow: "if you like what I build, this is how you keep up with it \u2192",
   next: "this one's real :)",
   trace: "how this page reached you, live",
-  truchet: "the background is a pattern from 1704. it's generated fresh every time I update the site, so no two versions look the same.",
+  mesh: "the background is a network. you are one of the dots: move around and click to send a message.",
   placementsBoard: "this is the real result of this year's first placement phase",
   gateScanner: "made-up scans, to show the idea without showing anyone's real result",
 };

@@ -534,15 +534,34 @@ input:focus-visible {
   width: min(420px, 100%);
 }
 
-/* ───── Truchet background: generative pipes, seeded by the latest commit ─────
-   One fixed, full-viewport canvas behind everything. Content sheets stay fully opaque, so
-   nothing here ever needs to avoid them visually — they simply paint over it. */
-.truchet-bg {
+/* ───── Mesh background: a living Voronoi network, seeded by the latest commit ─────
+   One fixed, viewport-only canvas behind everything (negative z-index, so ordinary in-flow
+   content always paints over it — see the dev-only opacity check for regressions). */
+.mesh-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   display: block;
+}
+
+.mesh-tooltip {
+  position: fixed;
+  z-index: 50;
+  padding: 3px 7px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--mono, "JetBrains Mono", monospace);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.rack-unit--highlight {
+  outline: 2px solid #e8a33d;
+  outline-offset: 2px;
+  transition: outline-color 1.5s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

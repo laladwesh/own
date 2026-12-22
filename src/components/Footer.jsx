@@ -6,6 +6,7 @@ import Invite from "./Invite";
 import PencilNote from "./PencilNote";
 import { ghLink } from "../lib/follow";
 import { BUILD } from "../lib/deploy";
+import { siteCountFor } from "../fullstack/mesh";
 
 // A pixel heart in the same style as the daemon, drawn in the ink colour.
 const HEART = [
@@ -67,8 +68,8 @@ const Footer = () => {
         Made with <Heart /> by Avinash and <ClaudeCodeMark />
       </p>
       <p className="footer-pattern">
-        <PencilNote id="truchet" />
-        pattern seed: {BUILD.sha} &middot; truchet, 1704 &middot; re-drawn on every deploy
+        <PencilNote id="mesh" />
+        network seed: {BUILD.sha} &middot; {siteCountFor(typeof window !== "undefined" ? window.innerWidth : 1280)} nodes &middot; re-drawn on every deploy
       </p>
     </footer>
   );
