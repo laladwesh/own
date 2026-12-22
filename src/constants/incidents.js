@@ -243,4 +243,49 @@ export const incidents = [
       "Who owns the account is part of the infrastructure. You can have perfect backups and still lose everything because the billing email belongs to someone who graduated.",
     tags: ["cloud", "oracle-cloud", "billing", "access-control"],
   },
+  {
+    id: "INC-007",
+    kind: "outage",
+    status: "RESOLVED",
+    severity: "SEV-1",
+    date: "2026-11-27",
+    duration: "First slot of placement day",
+    title: "Hundreds of offers, a webhook with no retry, and two portals that stopped agreeing",
+    plainHappened:
+      "On placement day, our two systems stopped agreeing about who had been placed, because the handoff between them only got one try, and some of those calls failed under the load.",
+    plainDid:
+      "Fixed the records by hand, emailed every placed student, and changed the system so a failed handoff retries on its own instead of getting lost.",
+    plainLearned: "The most important handoff in the whole flow shouldn't only get one try.",
+    impact:
+      "On placement day, approving an offer in the D-Day portal was supposed to both email the student and call the placement portal's webhook to block them from further applications. When hundreds of offers came in during one slot, some of those webhook calls failed under the load — timeouts, connection resets — and with no retry at the time, a single failed call meant that student's sync was lost for good. They stayed blocked in D-Day but still active on the placement portal, and some didn't notice anything was wrong until they tried to apply again.",
+    summary:
+      "The portal-sync webhook only ever got one attempt. When hundreds of offers landed in one slot and some of those calls failed under the load, nothing retried them, so a placed student could silently stay un-blocked on the other portal. I went to the control room, reconciled both databases by hand, sent every placed student one clear email, and then added retry to the webhook so a single failed call can't get lost like that again.",
+    timeline: [
+      { event: "Placement day, first slot: offers start coming in by the hundreds" },
+      { event: "Each approval in D-Day sends the student a confirmation email (its own try/catch) and separately fires a webhook to block them on the placement portal" },
+      { event: "Under the load, some webhook calls time out or hit a connection reset; with no retry at the time, that one failed attempt was the only attempt" },
+      { event: "Those students are blocked in D-Day but still active on the placement portal — their placed status never reached it" },
+      { event: "Students start mailing and calling: \"the portal isn't blocked\", confused about their status" },
+      { event: "Went to the control room; compared both databases and synced the placed students by hand" },
+      { event: "Sent one email to all placed students: they've been placed, and can log in to the portal to see their status" },
+      { event: "Added retry to the portal-sync webhook, so a transient failure during a busy slot retries on its own instead of being silently lost" },
+    ],
+    rootCause:
+      "The portal-sync webhook had no retry: one failed write-back call — easy under the load of hundreds of near-simultaneous offers — meant that student's placed status silently never reached the placement portal, logged only as a warning that was easy to miss on the busiest day of the season. The confirmation email was never actually in that path; it has always run in its own try/catch and was never able to block the sync.",
+    whatFailed: ["The portal-sync webhook call, with no retry, under load"],
+    resolution: [
+      "Manual reconciliation of both databases in the control room",
+      "One bulk email to every placed student",
+      "Added retry to the portal-sync webhook so a transient failure doesn't need a human to catch it",
+    ],
+    actionItems: [
+      { done: true, text: "Confirmed the confirmation email was already isolated — it never could block the sync" },
+      { done: true, text: "Retry added to the portal-sync webhook, so a transient failure during a busy slot retries on its own" },
+      { done: true, text: "A reconciliation script that compares both portals and fixes mismatches by hand (dry-run by default, reviewed before applying)" },
+    ],
+    lesson:
+      "A write-back that only gets one attempt is a write-back that will eventually be lost, especially under load. Also: this happened while I was going through my own placements. It was the most chaotic day of the season, and it was worth it.",
+    tags: ["webhooks", "data-sync", "incident-response", "placements"],
+    diagram: "inc-007-before-after",
+  },
 ];

@@ -21,8 +21,11 @@ export const lead = (text, max = 230, sentences = 2) => {
 };
 
 export const incidentSummary = (inc) => {
-  // An incident can carry its own plain "What I did" (plainDid); otherwise it is cut from the page.
-  if (inc.plainDid) return { happened: lead(inc.impact || inc.summary), did: inc.plainDid, learned: lead(inc.lesson) };
+  // An incident can carry its own plain "what happened" / "what I did" / "lesson"
+  // (plainHappened / plainDid / plainLearned); otherwise each is cut from the page's own text.
+  const happened = inc.plainHappened ?? lead(inc.impact || inc.summary);
+  const learned = inc.plainLearned ?? lead(inc.lesson);
+  if (inc.plainDid) return { happened, did: inc.plainDid, learned };
   const did = inc.resolution?.length
     ? `${inc.resolution.join(". ")}.`
     : (inc.actionItems ?? [])
@@ -30,9 +33,9 @@ export const incidentSummary = (inc) => {
         .map((a) => a.text)
         .join(". ") || inc.timeline?.[inc.timeline.length - 1]?.event;
   return {
-    happened: lead(inc.impact || inc.summary),
+    happened,
     did: lead(did, 230, 3),
-    learned: lead(inc.lesson),
+    learned,
   };
 };
 
