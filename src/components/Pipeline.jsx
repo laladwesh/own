@@ -103,7 +103,15 @@ const Pipeline = () => {
         {next.company && (
           <li className="stage stage--queued">
             <div className="stage-head">
-              <h3 className="sub-heading">{next.company}</h3>
+              <h3 className="sub-heading">
+                {next.website ? (
+                  <a href={next.website} target="_blank" rel="noopener noreferrer">
+                    {next.company}
+                  </a>
+                ) : (
+                  next.company
+                )}
+              </h3>
             </div>
             <ul className="jobs">
               <li className="job">

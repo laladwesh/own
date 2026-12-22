@@ -3,6 +3,7 @@
 // src/constants/now.js's prose version of the same facts.
 export const next = {
   company: "Houlihan Lokey",
+  website: "https://hl.com",
   team: "Data Strategy Group",
   role: "DevOps Platform Engineer",
   location: "Gurugram",

@@ -93,7 +93,14 @@ const DeploymentPass = () => {
             <div className="pass-row">
               <span className="pass-label">TO</span>
               <span className="pass-value pass-dest">
-                {next.company} &middot; {next.team}
+                {next.website ? (
+                  <a href={next.website} target="_blank" rel="noopener noreferrer">
+                    {next.company}
+                  </a>
+                ) : (
+                  next.company
+                )}{" "}
+                &middot; {next.team}
               </span>
             </div>
             <div className="pass-row">

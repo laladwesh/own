@@ -322,7 +322,7 @@ export const experiences = [
   {
     organisation: "Spirit, IIT Guwahati",
     logo: spirit,
-    link: "",
+    link: "https://spiritiitg.in/",
     positions: [
       {
         title: "Web Operations Head",
@@ -339,7 +339,7 @@ export const experiences = [
   {
     organisation: "Lotus Traders, Guwahati",
     logo: lotus,
-    link: "",
+    link: "https://lotustraders.co.in/",
     positions: [
       {
         title: "Full-Stack Developer Intern",
@@ -397,7 +397,7 @@ export const experiences = [
   {
     organisation: "Cepstrum, IIT Guwahati",
     logo: cepstrum,
-    link: "",
+    link: "https://iitg.ac.in/cepstrum/",
     positions: [
       {
         title: "Web Operations Mentor",
