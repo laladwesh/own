@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { Delaunay } from "d3-delaunay";
 import { BUILD } from "../lib/deploy";
 import { loadStatus } from "../lib/status";
+import { getPresence, subscribePresence } from "../presence/store";
+import { setTraffic } from "./trafficStore";
 import {
   mulberry32,
   hashOf,
@@ -15,30 +17,42 @@ import {
 import { REESEED_EVENT } from "./reseedBus";
 
 // The page's background: a living Voronoi mesh, seeded by the latest commit. One viewport-sized
-// canvas (negative z-index, see index.css), DPR capped at 1.5. Sites drift very slowly; the
-// cursor joins the mesh as an extra site over empty background and lights its neighbourhood;
-// a click sends a breadth-first "packet" across the graph; a handful of sites are real services
-// from /api/status. Edges are one batched Path2D per frame; fills only for lit cells.
+// canvas (negative z-index, see index.css), DPR capped at 1.5. Sites drift, breathe on their own
+// small orbit, and gently move out of the cursor's way; the cursor joins the mesh as an extra
+// site over empty background and lights its neighbourhood; a click sends a breadth-first
+// "packet" across the graph; small packets also travel ambiently and on real events (a status
+// poll, a new visitor); a handful of sites are real services from /api/status.
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isTouch = () => "ontouchstart" in window || navigator.maxTouchPoints > 0;
 const wrap = (y, band) => ((y % band) + band) % band;
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 
-const FRAME_MS = 1000 / 30;
 const BROADCAST_MAX_HOPS = 6;
 const BROADCAST_HOP_MS = 70;
 const BROADCAST_FILL_MS = 400;
 const BROADCAST_GAP_MS = 1000;
 const SERVICE_HIT_RADIUS = 14;
+const SERVICE_POLL_MS = 60_000;
 const GLOW_TAU_MS = 90; // ~250ms to settle (≈3τ)
 
 const STATUS_FILL = { up: "#5fb49c", degraded: "#e8a33d" };
 const HOVER_COLOR = "#D4892A";
+const PACKET_AMBIENT_COLOR = "rgba(212, 137, 42, 0.9)"; // #D4892A at 90%
+const PACKET_BROADCAST_COLOR = "rgba(255, 72, 176, 0.9)";
+const PACKET_STATUS_COLOR = { up: "rgba(62, 142, 126, 0.9)", degraded: "rgba(212, 137, 42, 0.9)" };
+const PACKET_SPEED_PX_S = 120;
+const AMBIENT_PACKET_INTERVAL_MS = 1500;
+const MAX_VISITOR_SITES = 10;
+const PUSH_RADIUS = 150;
+const PUSH_MAX = 28;
+const SPRING_K = 55; // tuned for a ~600ms settle
+const SPRING_DAMP = 14;
+const ENERGY_MAX = 2.5;
+const ENERGY_DECAY_PER_MS = 1 / 1000; // ~1s to ease back to 1x
 
 // "Is this empty background?" has to mean "is the mesh actually visible here" — not "is this
-// inside a <section>". A section, nav bar or footer is mostly bare layout space with no
-// background of its own; only its actual cards/devices (and anything interactive) block the
-// cursor. Checked generically (computed background opacity), not a hand-maintained class list,
-// so it can't drift out of sync with the CSS the way a fixed selector did.
+// inside a <section>". Checked generically (computed background opacity), not a hand-maintained
+// class list, so it can't drift out of sync with the CSS.
 const isInteractive = (el) => {
   const t = el.tagName;
   return t === "A" || t === "BUTTON" || t === "INPUT" || t === "TEXTAREA" || t === "SELECT" || el.getAttribute("role") === "button" || el.tabIndex >= 0;
@@ -67,22 +81,37 @@ const MeshBackground = () => {
     let seed = seedFromCommit();
     let ambient = [];
     let services = []; // { name, status, latencyMs, site }
+    let visitors = []; // { id, site, bornAt }
     let points = new Float64Array(0);
     let delaunay = null;
+    let neighborLists = [];
     let bandHeight = window.innerHeight;
     const cursor = { x: -9999, y: -9999, active: false };
+    const push = new Map(); // ambient/service index -> { x, y, vx, vy }
     const glow = new Map(); // index -> { current, target }
-    const pulses = []; // { index, start, dur }
+    const pulses = []; // broadcast cell-fill pulses: { index, start, dur }
+    const rings = []; // visitor arrival rings: { x, y, start }
+    const packets = []; // { x, y, fromX, fromY, toX, toY, hopStart, hopDur, hopsLeft, color }
     const contentRects = { current: [] };
     let lastFrameT = 0;
     let rafId = 0;
     let lastClickTs = 0;
     let lastBroadcastTs = 0;
+    let lastAmbientPacketTs = 0;
+    let phaseClock = 0;
+    let energy = 1;
+    let lastScrollY = window.scrollY;
+    let lastScrollT = performance.now();
+    let sentThisVisit = 0;
+    let frameTimesMs = [];
+    let targetFrameMs = touch ? 1000 / 30 : 1000 / 60;
+    let maxPackets = touch ? 4 : 8;
 
     const ambientCount = () => ambient.length;
     const serviceStart = () => ambient.length;
-    const cursorIndex = () => ambient.length + services.length;
-    const totalCount = () => ambient.length + services.length + 1;
+    const visitorStart = () => ambient.length + services.length;
+    const cursorIndex = () => ambient.length + services.length + visitors.length;
+    const totalCount = () => ambient.length + services.length + visitors.length + 1;
 
     const allocatePoints = () => {
       points = new Float64Array(totalCount() * 2);
@@ -111,15 +140,43 @@ const MeshBackground = () => {
       allocatePoints();
     };
 
-    const refreshServices = () => {
+    // Real event: every live service sends one packet each time /api/status is polled.
+    const spawnServicePackets = () => {
+      if (reduced() || !delaunay) return;
+      services.forEach((s, i) => {
+        if (s.status !== "up" && s.status !== "degraded") return;
+        spawnPacketFrom(serviceStart() + i, PACKET_STATUS_COLOR[s.status], 3 + Math.floor(Math.random() * 3));
+      });
+    };
+
+    const refreshServices = (spawn) => {
       loadStatus()
-        .then((list) => placeServices(list))
+        .then((list) => {
+          placeServices(list);
+          if (spawn) spawnServicePackets();
+        })
         .catch(() => {});
     };
 
+    // Real event: a new visitor fades in as an extra site (capped), with one arrival ring;
+    // fewer visitors removes one. Presence only reports a total, not individual join/leave, so
+    // this tracks the count and adds/removes sites to match it.
+    let lastOnlineTotal = getPresence().online.total;
+    const reconcileVisitors = (total) => {
+      const want = Math.min(MAX_VISITOR_SITES, Math.max(0, total - 1)); // "-1": not counting me
+      while (visitors.length < want) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        visitors.push({ id: `${Date.now()}-${Math.random()}`, site: { baseX: x, baseY: y }, bornAt: performance.now() });
+        rings.push({ x, y, start: performance.now() });
+      }
+      while (visitors.length > want) visitors.pop();
+      allocatePoints();
+    };
+
     // ───── content rects, so "is this empty background" is pure arithmetic per move ─────
-    // Runs only on mount, resize and scroll-end (never per-frame): walks every element once,
-    // keeping only the ones that actually paint something solid (or are interactive).
     const measureContentRects = () => {
       const rects = [];
       const all = document.querySelectorAll("body *");
@@ -141,30 +198,72 @@ const MeshBackground = () => {
       return false;
     };
 
-    // ───── per-frame point positions (ambient drift + parallax wrap; services static but wrapped) ─────
-    const updatePoints = (tSec, shiftY) => {
+    // ───── cursor push: ambient/service sites lean away from the cursor, spring back ─────
+    const stepPush = (dtSec) => {
+      const n = ambient.length + services.length;
+      for (let i = 0; i < n; i++) {
+        let tx = 0;
+        let ty = 0;
+        if (cursor.active && !touch && !reduced()) {
+          const bx = i < ambient.length ? points[i * 2] : services[i - ambient.length].site.baseX;
+          const by = i < ambient.length ? points[i * 2 + 1] : services[i - ambient.length].site.baseY;
+          const dx = bx - cursor.x;
+          const dy = by - cursor.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < PUSH_RADIUS && dist > 0.01) {
+            const strength = (1 - dist / PUSH_RADIUS) * PUSH_MAX;
+            tx = (dx / dist) * strength;
+            ty = (dy / dist) * strength;
+          }
+        }
+        const p = push.get(i);
+        if (!p) {
+          if (tx || ty) push.set(i, { x: 0, y: 0, vx: 0, vy: 0, tx, ty });
+          continue;
+        }
+        p.tx = tx;
+        p.ty = ty;
+        const ax = (p.tx - p.x) * SPRING_K - p.vx * SPRING_DAMP;
+        const ay = (p.ty - p.y) * SPRING_K - p.vy * SPRING_DAMP;
+        p.vx += ax * dtSec;
+        p.vy += ay * dtSec;
+        p.x += p.vx * dtSec;
+        p.y += p.vy * dtSec;
+        if (Math.abs(p.x) < 0.05 && Math.abs(p.y) < 0.05 && Math.abs(p.vx) < 0.05 && Math.abs(p.vy) < 0.05 && !tx && !ty) push.delete(i);
+      }
+    };
+
+    // ───── per-frame point positions: drift + breathing (phaseClock) + push + parallax wrap ─────
+    const updatePoints = (shiftY) => {
       const drift = !reduced();
       let idx = 0;
       for (let i = 0; i < ambient.length; i++) {
-        const p = siteAt(ambient[i], tSec, drift);
-        points[idx * 2] = p.x;
-        points[idx * 2 + 1] = wrap(p.y + shiftY, bandHeight);
+        const p = siteAt(ambient[i], phaseClock, drift);
+        const pu = push.get(i);
+        points[idx * 2] = p.x + (pu?.x ?? 0);
+        points[idx * 2 + 1] = wrap(p.y + (pu?.y ?? 0) + shiftY, bandHeight);
         idx++;
       }
       for (let i = 0; i < services.length; i++) {
         const s = services[i].site;
-        points[idx * 2] = s.baseX;
-        points[idx * 2 + 1] = wrap(s.baseY + shiftY, bandHeight);
+        const pu = push.get(ambient.length + i);
+        points[idx * 2] = s.baseX + (pu?.x ?? 0);
+        points[idx * 2 + 1] = wrap(s.baseY + (pu?.y ?? 0) + shiftY, bandHeight);
+        idx++;
+      }
+      for (let i = 0; i < visitors.length; i++) {
+        points[idx * 2] = visitors[i].site.baseX;
+        points[idx * 2 + 1] = wrap(visitors[i].site.baseY + shiftY, bandHeight);
         idx++;
       }
       points[idx * 2] = cursor.active ? cursor.x : -9999;
       points[idx * 2 + 1] = cursor.active ? cursor.y : -9999;
     };
 
-    const neighborsOf = (i) => {
-      const out = [];
-      for (const n of delaunay.neighbors(i)) out.push(n);
-      return out;
+    const rebuildNeighborLists = () => {
+      const n = totalCount();
+      neighborLists = new Array(n);
+      for (let i = 0; i < n; i++) neighborLists[i] = [...delaunay.neighbors(i)];
     };
 
     const setGlowTarget = (index, target) => {
@@ -199,7 +298,57 @@ const MeshBackground = () => {
       }
     };
 
-    // ───── broadcast: BFS over the Delaunay graph from the nearest site to (x,y) ─────
+    // ───── packets: precomputed neighbour lists, interpolated along the current hop, no searches ─────
+    const spawnPacketFrom = (fromIdx, color, hops) => {
+      if (packets.length >= maxPackets || !neighborLists[fromIdx]?.length) return;
+      const next = neighborLists[fromIdx][Math.floor(Math.random() * neighborLists[fromIdx].length)];
+      startHop(fromIdx, next, color, hops, performance.now());
+      sentThisVisit++;
+    };
+    const startHop = (fromIdx, toIdx, color, hopsLeft, now) => {
+      const fx = points[fromIdx * 2];
+      const fy = points[fromIdx * 2 + 1];
+      const tx = points[toIdx * 2];
+      const ty = points[toIdx * 2 + 1];
+      const dist = Math.hypot(tx - fx, ty - fy) || 1;
+      packets.push({
+        fromIdx,
+        toIdx,
+        fromX: fx,
+        fromY: fy,
+        toX: tx,
+        toY: ty,
+        hopStart: now,
+        hopDur: (dist / PACKET_SPEED_PX_S) * 1000,
+        hopsLeft,
+        color,
+      });
+    };
+    const stepPackets = (now) => {
+      for (let i = packets.length - 1; i >= 0; i--) {
+        const p = packets[i];
+        const t = (now - p.hopStart) / p.hopDur;
+        if (t < 1) continue;
+        p.hopsLeft--;
+        if (p.hopsLeft <= 0 || !neighborLists[p.toIdx]?.length) {
+          packets.splice(i, 1);
+          continue;
+        }
+        const options = neighborLists[p.toIdx].filter((j) => j !== p.fromIdx);
+        const next = (options.length ? options : neighborLists[p.toIdx])[Math.floor(Math.random() * (options.length || neighborLists[p.toIdx].length))];
+        startHop(p.toIdx, next, p.color, p.hopsLeft, now);
+        packets.splice(i, 1);
+      }
+    };
+    const ambientPacketTick = (now) => {
+      if (reduced() || now - lastAmbientPacketTs < AMBIENT_PACKET_INTERVAL_MS) return;
+      lastAmbientPacketTs = now;
+      const n = ambient.length;
+      if (!n) return;
+      spawnPacketFrom(Math.floor(Math.random() * n), PACKET_AMBIENT_COLOR, 3 + Math.floor(Math.random() * 4));
+    };
+
+    // ───── broadcast: BFS over the precomputed graph from the nearest site to (x,y) ─────
     const broadcastFrom = (worldX, worldY) => {
       if (!delaunay || reduced()) return { count: 0, hops: 0 };
       const start = delaunay.find(worldX, worldY);
@@ -208,15 +357,16 @@ const MeshBackground = () => {
       let frontier = [start];
       let hops = 0;
       pulses.push({ index: start, start: now, dur: BROADCAST_FILL_MS });
+      spawnPacketFrom(start, PACKET_BROADCAST_COLOR, BROADCAST_MAX_HOPS);
       while (frontier.length && hops < BROADCAST_MAX_HOPS) {
         hops++;
         const next = [];
         for (const i of frontier) {
-          for (const n of neighborsOf(i)) {
-            if (visited.has(n)) continue;
-            visited.add(n);
-            next.push(n);
-            pulses.push({ index: n, start: now + hops * BROADCAST_HOP_MS, dur: BROADCAST_FILL_MS });
+          for (const nb of neighborLists[i] ?? []) {
+            if (visited.has(nb)) continue;
+            visited.add(nb);
+            next.push(nb);
+            pulses.push({ index: nb, start: now + hops * BROADCAST_HOP_MS, dur: BROADCAST_FILL_MS });
           }
         }
         frontier = next;
@@ -226,17 +376,21 @@ const MeshBackground = () => {
     };
 
     // ───── render ─────
-    const draw = (now) => {
+    const draw = (now, dtMs) => {
       const w = window.innerWidth;
       const h = window.innerHeight;
       const scrollY = window.scrollY;
       const shiftY = (scrollY * 0.12) % bandHeight;
-      const tSec = now / 1000;
 
-      updatePoints(tSec, shiftY);
+      phaseClock += (dtMs / 1000) * energy;
+      stepPush(dtMs / 1000);
+      updatePoints(shiftY);
       if (!delaunay) delaunay = new Delaunay(points);
       else delaunay.update();
       const voronoi = delaunay.voronoi([0, 0, w, h]);
+      rebuildNeighborLists();
+      stepPackets(now);
+      ambientPacketTick(now);
 
       ctx.clearRect(0, 0, w, h);
 
@@ -255,7 +409,6 @@ const MeshBackground = () => {
       ctx.lineWidth = 1;
       ctx.stroke(edges);
 
-      // the cursor cell's own edges get a highlight on top of the ordinary ink ones
       if (cursor.active) {
         const ci = cursorIndex();
         const poly = voronoi.cellPolygon(ci);
@@ -271,7 +424,6 @@ const MeshBackground = () => {
         }
       }
 
-      // fills: cursor glow (amber) and broadcast pulses (pink), whichever is stronger per cell
       pruneExpiredPulses(now);
       for (let i = 0; i < n; i++) {
         const g = glow.get(i)?.current ?? 0;
@@ -294,7 +446,33 @@ const MeshBackground = () => {
       }
       ctx.globalAlpha = 1;
 
-      // dots: ambient (blue/pink every 4th), services (status colour, bigger), cursor is invisible
+      // visitor arrival rings: grow 0 -> ~30px, fade out, ~800ms
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const r = rings[i];
+        const t = (now - r.start) / 800;
+        if (t >= 1) {
+          rings.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(r.x, r.y + shiftY <= h ? r.y : r.y, 30 * t, 0, Math.PI * 2);
+        ctx.strokeStyle = HOVER_COLOR;
+        ctx.globalAlpha = 0.5 * (1 - t);
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // packets: small squares travelling along their current hop
+      for (const p of packets) {
+        const t = clamp((now - p.hopStart) / p.hopDur, 0, 1);
+        const x = p.fromX + (p.toX - p.fromX) * t;
+        const y = p.fromY + (p.toY - p.fromY) * t;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+      }
+
+      // dots: ambient (blue/pink every 4th), services (status colour), visitors (plain), cursor invisible
       for (let i = 0; i < ambient.length; i++) {
         const x = points[i * 2];
         const y = points[i * 2 + 1];
@@ -319,7 +497,17 @@ const MeshBackground = () => {
           ctx.strokeRect(x - 3, y - 3, 6, 6);
         }
       }
+      for (let i = 0; i < visitors.length; i++) {
+        const idx = visitorStart() + i;
+        const x = points[idx * 2];
+        const y = points[idx * 2 + 1];
+        ctx.fillStyle = "#0078bf";
+        ctx.globalAlpha = 0.7;
+        ctx.fillRect(x - 2, y - 2, 4, 4);
+      }
       ctx.globalAlpha = 1;
+
+      setTraffic({ inFlight: packets.length, sentThisVisit, nodes: n });
     };
 
     let dprSet = 1;
@@ -334,12 +522,34 @@ const MeshBackground = () => {
       void dprSet;
     };
 
+    // Adaptive quality: reduce packets first; drop 60fps -> 30fps only if that isn't enough.
+    const trackFrameCost = (costMs) => {
+      if (touch || reduced()) return;
+      frameTimesMs.push(costMs);
+      if (frameTimesMs.length < 20) return;
+      const avg = frameTimesMs.reduce((a, b) => a + b, 0) / frameTimesMs.length;
+      frameTimesMs = [];
+      if (avg <= 8) return;
+      if (maxPackets > 3) {
+        maxPackets = Math.max(3, maxPackets - 2);
+      } else if (targetFrameMs < 1000 / 31) {
+        targetFrameMs = 1000 / 30;
+      }
+    };
+
     let running = false;
     const loop = (now) => {
-      if (now - lastFrameT >= FRAME_MS) {
+      const dt = now - lastFrameT;
+      if (dt >= targetFrameMs) {
         lastFrameT = now;
-        stepGlow(FRAME_MS);
-        draw(now);
+        const scrollVelocity = Math.abs(window.scrollY - lastScrollY) / Math.max(1, now - lastScrollT);
+        lastScrollY = window.scrollY;
+        lastScrollT = now;
+        energy = clamp(Math.max(energy, 1 + scrollVelocity * 2.2) - (energy - 1) * ENERGY_DECAY_PER_MS * dt, 1, ENERGY_MAX);
+        stepGlow(dt);
+        const t0 = performance.now();
+        draw(now, dt);
+        trackFrameCost(performance.now() - t0);
       }
       const keepGoing = !reduced() && !document.hidden;
       if (keepGoing) {
@@ -352,14 +562,24 @@ const MeshBackground = () => {
     const ensureLoop = () => {
       if (running) return;
       running = true;
+      lastFrameT = 0;
       rafId = requestAnimationFrame(loop);
     };
 
     resizeCanvas();
     rebuildAmbient();
-    refreshServices();
-    draw(performance.now());
+    refreshServices(false);
+    draw(performance.now(), 0);
     if (!reduced()) ensureLoop();
+
+    const statusPoll = setInterval(() => refreshServices(true), SERVICE_POLL_MS);
+    const unsubPresence = subscribePresence(() => {
+      const total = getPresence().online.total;
+      if (total === lastOnlineTotal) return;
+      lastOnlineTotal = total;
+      reconcileVisitors(total);
+      ensureLoop();
+    });
 
     const t0 = setTimeout(measureContentRects, 500);
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measureContentRects) : null;
@@ -368,13 +588,13 @@ const MeshBackground = () => {
     const onResize = () => {
       resizeCanvas();
       rebuildAmbient();
-      refreshServices();
+      refreshServices(false);
       measureContentRects();
-      draw(performance.now());
+      draw(performance.now(), 0);
     };
     let scrollEndTimer = null;
     const onScroll = () => {
-      if (!running) draw(performance.now());
+      ensureLoop();
       clearTimeout(scrollEndTimer);
       scrollEndTimer = setTimeout(measureContentRects, 200);
     };
@@ -424,13 +644,12 @@ const MeshBackground = () => {
       if (delaunay) {
         const ci = cursorIndex();
         setGlowTarget(ci, 0.12);
-        const hop1 = neighborsOf(ci);
+        const hop1 = neighborLists[ci] ?? [];
         const hop1Set = new Set(hop1);
         hop1.forEach((i) => setGlowTarget(i, 0.06));
         const hop2 = new Set();
-        hop1.forEach((i) => neighborsOf(i).forEach((j) => j !== ci && !hop1Set.has(j) && hop2.add(j)));
+        hop1.forEach((i) => (neighborLists[i] ?? []).forEach((j) => j !== ci && !hop1Set.has(j) && hop2.add(j)));
         hop2.forEach((i) => setGlowTarget(i, 0.03));
-        // fade out anything that was lit but is no longer in range
         for (const [index, g] of glow) {
           if (index === ci || hop1Set.has(index) || hop2.has(index)) continue;
           g.target = 0;
@@ -487,8 +706,8 @@ const MeshBackground = () => {
       canvas.style.opacity = "0";
       setTimeout(() => {
         rebuildAmbient();
-        refreshServices();
-        draw(performance.now());
+        refreshServices(false);
+        draw(performance.now(), 0);
         canvas.style.opacity = "1";
       }, 200);
     };
@@ -502,6 +721,8 @@ const MeshBackground = () => {
     return () => {
       clearTimeout(t0);
       clearTimeout(scrollEndTimer);
+      clearInterval(statusPoll);
+      unsubPresence();
       cancelAnimationFrame(rafId);
       ro?.disconnect();
       window.removeEventListener("resize", onResize);

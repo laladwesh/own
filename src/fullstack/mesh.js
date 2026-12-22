@@ -49,7 +49,8 @@ export const generateSites = (rand, width, height, count) => {
   }
   while (pts.length < count) pts.push({ x: rand() * width, y: rand() * height });
 
-  // Each site drifts very slowly: amplitude x frequency is capped well under 6px/s.
+  // Each site drifts very slowly (amplitude x frequency capped well under 6px/s) and also
+  // breathes on its own small orbit (6-14px radius, 8-16s period) — two independent motions.
   return pts.map((p) => ({
     baseX: p.x,
     baseY: p.y,
@@ -58,15 +59,20 @@ export const generateSites = (rand, width, height, count) => {
     freqY: 0.12 + rand() * 0.2,
     phaseX: rand() * Math.PI * 2,
     phaseY: rand() * Math.PI * 2,
+    orbitR: 6 + rand() * 8,
+    orbitHz: 1 / (8 + rand() * 8), // one lap every 8-16s
+    orbitPhase: rand() * Math.PI * 2,
   }));
 };
 
-// A site's position at time `tSec` (seconds), or its resting position if `drift` is false
-// (prefers-reduced-motion, or a non-drifting service node).
+// A site's position at its own local clock `tSec` (seconds — see energy/scroll handling in
+// MeshBackground, which speeds this clock up rather than the real wall clock), or its resting
+// position if `drift` is false (prefers-reduced-motion, or a non-drifting service node).
 export const siteAt = (site, tSec, drift) => {
   if (!drift) return { x: site.baseX, y: site.baseY };
+  const orbitAngle = tSec * site.orbitHz * 2 * Math.PI + site.orbitPhase;
   return {
-    x: site.baseX + site.amp * Math.sin(tSec * site.freqX + site.phaseX),
-    y: site.baseY + site.amp * Math.sin(tSec * site.freqY + site.phaseY),
+    x: site.baseX + site.amp * Math.sin(tSec * site.freqX + site.phaseX) + site.orbitR * Math.cos(orbitAngle),
+    y: site.baseY + site.amp * Math.sin(tSec * site.freqY + site.phaseY) + site.orbitR * Math.sin(orbitAngle),
   };
 };
