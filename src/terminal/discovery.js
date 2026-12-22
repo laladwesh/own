@@ -17,7 +17,7 @@ export const DISCOVERABLE = [
   { id: "systemctl", label: "checked a service" },
   { id: "helm", label: "installed a chart" },
   { id: "terraform", label: "planned an engineer" },
-  { id: "route", label: "rode the route" },
+  { id: "trace", label: "traced the request" },
   { id: "resistor", label: "decoded a resistor" },
   { id: "snake", label: "played snake" },
   { id: "sudo", label: "tried sudo" },

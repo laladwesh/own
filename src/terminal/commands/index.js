@@ -17,6 +17,8 @@ import hire from "./hire.js";
 import bg from "./bg.js";
 import map from "./map.js";
 import route from "./route.js";
+import trace from "./trace.js";
+import xxd from "./xxd.js";
 import resistor from "./resistor.js";
 import bin from "./bin.js";
 import hex from "./hex.js";
@@ -81,7 +83,7 @@ import gateCmd from "./gate.js";
 
 export const commands = [
   help, man, ls, cd, pwd, cat, tree, open, history, clear, autoclear, tuneCmd, explainCmd, glossaryCmd, exit,
-  whoami, neofetch, git, hire, bg, map, route, journalctl, incidents, ghostOa, oaCheck, agnigarh, notesCmd, nowCmd, replay, status, who, presenceCmd, wall,
+  whoami, neofetch, git, hire, bg, map, route, trace, xxd, journalctl, incidents, ghostOa, oaCheck, agnigarh, notesCmd, nowCmd, replay, status, who, presenceCmd, wall,
   placementsCmd, gateCmd,
   kubectl, docker, gh, systemctl, helm, terraform, uptime, top,
   resistor, bin, hex, ohm,

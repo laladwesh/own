@@ -10,6 +10,9 @@ import Guide from "./guide/Guide";
 import { GlossHost } from "./components/Gloss";
 import { Navbar, Footer } from "./components";
 import Home from "./pages/Home";
+import TraceWaterfall from "./fullstack/TraceWaterfall";
+import SectionCodeRail from "./fullstack/SectionCodeRail";
+import HexDump from "./fullstack/HexDump";
 // Pages other than the homepage load on demand, so the first visit downloads less.
 const IncidentsIndex = lazy(() => import("./pages/IncidentsIndex"));
 const IncidentPage = lazy(() => import("./pages/IncidentPage"));
@@ -32,6 +35,9 @@ const App = () => {
         <ScrollManager />
         <Guide />
         <GlossHost />
+        <TraceWaterfall />
+        <SectionCodeRail />
+        <HexDump />
 
         {/* One 200ms fade on load; nothing slides or zooms. */}
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>

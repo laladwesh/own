@@ -2,7 +2,6 @@ import styles from "../style";
 import { homeSeo } from "../lib/seo";
 import { useSeo } from "../lib/useSeo";
 import { GlossScope } from "../components/Gloss";
-import RailwayStrip from "../railway/RailwayStrip";
 import {
   Hero,
   DeploymentPass,
@@ -29,8 +28,6 @@ const Home = () => {
       <Hero />
     </div>
 
-    <RailwayStrip city="lucknow" />
-
     <main className={`${styles.paddingX} flex justify-center`}>
       <div className={styles.boxWidth}>
         <GlossScope>
@@ -48,13 +45,6 @@ const Home = () => {
         <GlossScope>
           <Deployments />
         </GlossScope>
-      </div>
-    </main>
-
-    <RailwayStrip city="guwahati" />
-
-    <main className={`${styles.paddingX} flex justify-center`}>
-      <div className={styles.boxWidth}>
         <GlossScope>
           <CaseStudies />
         </GlossScope>
@@ -79,13 +69,6 @@ const Home = () => {
         <GlossScope>
           <Ships />
         </GlossScope>
-      </div>
-    </main>
-
-    <RailwayStrip city="gurugram" />
-
-    <main className={`${styles.paddingX} flex justify-center`}>
-      <div className={styles.boxWidth}>
         <GlossScope>
           <Contact />
         </GlossScope>

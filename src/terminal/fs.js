@@ -16,6 +16,7 @@ import { linesToText, yamlLines } from "../lib/yaml.js";
 import { caseStudies } from "../lib/caseStudies.js";
 import { notePath, notes } from "../lib/notes.js";
 import { incidentMarkdown, incidents } from "../lib/incidents.js";
+import sectionCode from "virtual:section-code";
 
 export { slug, startOf, hashOf };
 
@@ -123,6 +124,14 @@ export const root = dir("~", [
     file("leetcode", link("LeetCode") ?? "", { href: link("LeetCode") }),
   ]),
   dir(".github", [dir("workflows", [file("deploy.yml", deployYml.replace(/\n+$/, ""))])]),
+  dir("src", [
+    dir(
+      "components",
+      [...new Map(Object.values(sectionCode).map((s) => [s.path, s])).values()].map((s) =>
+        file(s.path.split("/").pop(), s.lines.join("\n"))
+      )
+    ),
+  ]),
 ]);
 
 // Which page section a folder scrolls to.

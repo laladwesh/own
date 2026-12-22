@@ -407,228 +407,232 @@ input:focus-visible {
   .sidebar { animation: none; }
 }
 
-/* ───────── Railway background: "next station" (Lucknow → Guwahati → Gurugram) ───────── */
-.railway-strip {
-  position: relative;
-  margin: 40px 0;
+/* ───────── Background: "Full stack, literally" — network trace, section source, hexdump ─────────
+   All three layers are decorative margin ink: JetBrains Mono, low opacity, riso blue/pink for
+   highlights only. Content always sits on solid paper (.section, sheets); these never render
+   under them. */
+.fullstack-layer {
+  font-family: var(--mono, "JetBrains Mono", monospace);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text);
+  opacity: 0.38;
+  pointer-events: none;
 }
 
-.railway-strip-bleed {
-  position: relative;
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
+.fullstack-layer a,
+.fullstack-layer button {
+  pointer-events: auto;
+}
+
+/* Layer B: live request trace, top margin */
+.fullstack-trace {
+  position: fixed;
+  top: 96px;
+  left: 12px;
+  width: 270px;
+  max-height: 60vh;
   overflow: hidden;
-  background: var(--bg);
+  z-index: 1;
 }
 
-.railway-svg {
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-
-.railway-ink-blue {
-  fill: #0078bf;
-  mix-blend-mode: multiply;
-  opacity: 0.5;
-}
-
-.railway-ink-pink {
-  fill: #ff48b0;
-  mix-blend-mode: multiply;
-  opacity: 0.6;
-}
-
-.railway-ink {
-  fill: var(--text);
-}
-
-.railway-hill--back {
-  opacity: 0.32;
-}
-
-.railway-hill--front {
-  opacity: 0.55;
-}
-
-.railway-building {
-  opacity: 0.8;
-}
-
-.railway-window {
-  fill: var(--bg);
-  opacity: 0.25;
-}
-
-.railway-window--up {
-  fill: #e8a33d;
+.fullstack-trace-head {
+  margin: 0 0 6px;
+  color: var(--muted);
   opacity: 1;
 }
 
-.railway-window--degraded {
-  fill: #e8a33d;
-  opacity: 0.55;
+.fullstack-trace-axis {
+  position: relative;
+  height: 14px;
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 4px;
 }
 
-.railway-window--down {
-  fill: var(--bg);
-  opacity: 0.25;
+.fullstack-trace-tick {
+  position: absolute;
+  top: 0;
+  font-size: 9px;
+  color: var(--muted);
+  transform: translateX(-50%);
 }
 
-.railway-window[tabindex] {
+.fullstack-span-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 16px;
+}
+
+.fullstack-span-name {
+  width: 108px;
+  flex: 0 0 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fullstack-span-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 6px;
+}
+
+.fullstack-span-bar {
+  position: absolute;
+  top: 0;
+  height: 6px;
+  border-radius: 1px;
+  background: #0078bf;
   pointer-events: auto;
   cursor: default;
 }
 
-.railway-track rect {
-  fill: var(--text);
-  opacity: 0.7;
+.fullstack-span-bar--api {
+  background: #ff48b0;
 }
 
-.railway-train-body {
-  fill: #0078bf;
-  opacity: 0.85;
+.fullstack-span-bar:hover,
+.fullstack-span-bar:focus-visible {
+  filter: brightness(0.7) saturate(1.4);
 }
 
-.railway-train-window {
-  fill: #f2c230;
-  opacity: 0.8;
+.fullstack-span-ms {
+  width: 44px;
+  flex: 0 0 auto;
+  text-align: right;
 }
 
-.railway-train-stripe {
-  fill: #f2c230;
-}
-
-.railway-train-light {
-  fill: #e8a33d;
-}
-
-.railway-boards {
+.fullstack-span-card {
   position: absolute;
-  right: 16px;
-  bottom: 10px;
-  left: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  pointer-events: none;
-}
-
-.railway-caption {
-  position: absolute;
-  bottom: 6px;
-  left: 50%;
-  margin: 0;
-  transform: translateX(-50%);
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-  pointer-events: none;
-}
-
-@media (max-width: 639px) {
-  .railway-caption {
-    font-size: 10px;
-  }
-
-  .railway-boards {
-    bottom: 6px;
-    gap: 8px;
-  }
-}
-
-/* station boards: railway-yellow, chunky pixel flip on hover/focus */
-.station-board {
-  position: relative;
-  display: block;
-  width: 150px;
-  height: 56px;
-  color: var(--text);
-  text-decoration: none;
-  perspective: 600px;
-  pointer-events: auto;
-}
-
-.station-board-inner {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.3s steps(6, end);
-  transform-style: preserve-3d;
-}
-
-.station-board--flipped .station-board-inner {
-  transform: rotateX(180deg);
-}
-
-.station-board-face {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  left: 0;
+  top: 100%;
+  z-index: 2;
+  width: 220px;
+  margin-top: 4px;
   padding: 6px 8px;
-  background: #f2c230;
-  border: 1px solid var(--text);
-  backface-visibility: hidden;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  opacity: 1;
+  color: var(--text);
 }
 
-.station-board-back {
-  transform: rotateX(180deg);
-}
-
-.station-board-line1 {
-  font-family: "Clash Display", "JetBrains Mono", sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.station-board-line2 {
-  margin-top: 2px;
-  font-size: 9px;
-  letter-spacing: 0.03em;
-}
-
-.station-board-date {
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.station-board-detail {
-  margin-top: 3px;
-  font-size: 9px;
-  line-height: 1.3;
-}
-
-.station-board-post {
-  position: absolute;
-  bottom: -10px;
-  width: 4px;
-  height: 10px;
-  background: var(--text);
-  opacity: 0.6;
-}
-
-.station-board-post--l {
-  left: 14px;
-}
-
-.station-board-post--r {
+/* Layer A: each section's own source, side margin, tracks scroll */
+.fullstack-code-rail {
+  position: fixed;
+  top: 50%;
   right: 14px;
+  transform: translateY(-50%);
+  width: 300px;
+  max-height: 70vh;
+  overflow: hidden;
+  z-index: 1;
 }
 
-@media (max-width: 639px) {
-  .station-board {
-    width: 118px;
-    height: 46px;
+.fullstack-code-path {
+  margin: 0 0 4px;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.fullstack-code-ms {
+  margin: 0 0 6px;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.fullstack-code-line {
+  display: flex;
+  gap: 8px;
+  white-space: pre;
+}
+
+.fullstack-code-gutter {
+  width: 2.2ch;
+  flex: 0 0 auto;
+  text-align: right;
+  color: var(--muted);
+}
+
+.fullstack-code-line:hover .fullstack-code-gutter,
+.fullstack-code-line:hover .fullstack-code-text {
+  color: var(--text);
+  opacity: 1;
+}
+
+.fullstack-code-line:hover {
+  background: rgba(232, 163, 61, 0.22);
+}
+
+.fullstack-code-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (max-width: 1499px) {
+  .fullstack-code-rail {
+    display: none;
+  }
+}
+
+/* Layer C: hexdump of the built bundle, lower margins */
+.fullstack-hex {
+  position: fixed;
+  left: 12px;
+  bottom: 16px;
+  width: 300px;
+  max-height: 40vh;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.fullstack-hex-head {
+  margin: 0 0 4px;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.fullstack-hex-row {
+  display: flex;
+  gap: 8px;
+  white-space: pre;
+}
+
+.fullstack-hex-offset {
+  color: var(--muted);
+}
+
+.fullstack-hex-byte {
+  cursor: default;
+}
+
+.fullstack-hex-byte:hover,
+.fullstack-hex-byte--on,
+.fullstack-hex-ascii--on {
+  color: #ff48b0;
+  opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .fullstack-code-rail,
+  .fullstack-hex {
+    display: none;
+  }
+
+  .fullstack-trace {
+    position: static;
+    width: auto;
+    max-height: none;
+    margin: 16px 6px 0;
+    opacity: 0.5;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .station-board-inner {
+  .fullstack-span-bar,
+  .fullstack-code-line,
+  .fullstack-hex-byte {
     transition: none;
   }
 }

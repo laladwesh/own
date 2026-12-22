@@ -141,9 +141,9 @@ export const notes = {
   oaCounter: "every one of these is a student's laptop, checked before a real test",
   follow: "if you like what I build, this is how you keep up with it \u2192",
   next: "this one's real :)",
-  lucknow: "where I'm from",
-  guwahati: "where I studied and built everything (each lit window is one of my live servers)",
-  gurugram: "where I'm going next",
+  trace: "how this page reached you, live",
+  sectionCode: "the actual code behind this section",
+  hexdump: "what the website looks like to a computer",
   placementsBoard: "this is the real result of this year's first placement phase",
   gateScanner: "made-up scans, to show the idea without showing anyone's real result",
 };
