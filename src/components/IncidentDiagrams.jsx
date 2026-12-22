@@ -2,6 +2,7 @@
 // A diagram is picked by the incident's `diagram` id.
 import CcdInternetBeforeAfter from "./ConnectivityDiagram";
 import Inc007Diagram from "./Inc007Diagram";
+import Inc008Diagram from "./Inc008Diagram";
 
 const ROLES = ["ROLE A", "ROLE B", "ROLE C"];
 const CAP = "registered ∩ attended";
@@ -112,4 +113,5 @@ export const DIAGRAMS = {
   "ghost-oa-fanout": GhostOaFanout,
   "ccd-internet-before-after": CcdInternetBeforeAfter,
   "inc-007-before-after": Inc007Diagram,
+  "inc-008-walkins": Inc008Diagram,
 };

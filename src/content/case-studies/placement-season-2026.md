@@ -18,6 +18,8 @@ A walk-in is a student added to a company's process after the job was already fi
 
 This season it moved onto the portals, in two layers. A company's POC can add a walk-in directly against their job, with the student's eligibility (including the OA Check result, where the job is linked to one) checked before the add goes through, instead of after. For the JAF-level case — a specific interview slot, not just a company — a coordinator issues a one-time, password-protected review link instead; whoever reviews it pushes the student in or kicks it back, and the link dies once it's used. Both paths write to the same place the rest of the season already reads from, so nothing downstream has to know a walk-in happened any differently from a normal shortlist.
 
+Some companies later wanted walk-ins open to everyone, not just their own applicants. How I made that work in the middle of placement day → [INC-008](/incidents/INC-008).
+
 ## A gated interview floor
 
 The second problem was simpler to state and harder to ignore: the interview floor had no check on who was walking onto it. This season an app-integration endpoint answers one question before anyone's let in — is this student currently shortlisted or waitlisted for *any* job, at *any* slot, and not already placed. Eligible, and the screen shows it; not eligible, and it says which of the two checks failed, so the person on the door isn't just told no.
@@ -41,6 +43,8 @@ Phase 1 traffic is bursty — everyone checking results and eligibility in the s
 [DIAGRAM: placement-splitflap]
 
 As of the 10 December report, 814 students had placed against 1,653 registered — about half of everyone who signed up for Phase 1, this early in the season. That's 16% ahead of last year, at the 10 Dec count, and already about 81% of last year's entire season, before Phase 2 has even started. By 22 December the live count had moved to 819. For B.Tech students specifically, 624 of 880 registered — 71% — had placed by the 10 December count. None of this is a guess: it's read straight from the [10 Dec report](/reports/CCD_Stats_Dec10_2026.pdf).
+
+Open walk-ins (see [INC-008](/incidents/INC-008)) added to that: the total number of interviews scheduled across the season grew by more than 38%, because students who weren't in a company's original applicant pool could now register and be seen.
 
 Phase 1 didn't speed up because any one of these pieces is clever on its own. It sped up because a walk-in, a gate check and a dashboard number all finally came from the same place, on the same day, instead of catching up with each other overnight.
 

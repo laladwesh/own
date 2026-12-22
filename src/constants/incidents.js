@@ -107,7 +107,7 @@ export const incidents = [
       { done: true, text: "Coordinator UI so the flow no longer needs a developer mid-season" },
     ],
     lesson:
-      "Under a deadline, ship the smallest correct backend first and operate it by hand. Once the flow is proven in real use, build the UI. Reusing the existing model with a flag, instead of inventing a new one, meant every existing OA tool worked on day one.",
+      "Under a deadline, ship the smallest correct backend first and operate it by hand. Once the flow is proven in real use, build the UI. Reusing the existing model with a flag, instead of inventing a new one, meant every existing OA tool worked on day one. Same kind of fix, same season → INC-008.",
     credits: "Built with my co-LSC (technical team); problem flagged by my co-LSC (industry team).",
     tags: ["system-design", "data-modeling", "node", "mongodb", "react", "placements"],
     diagram: "ghost-oa-fanout",
@@ -287,5 +287,48 @@ export const incidents = [
       "A write-back that only gets one attempt is a write-back that will eventually be lost, especially under load. Also: this happened while I was going through my own placements. It was the most chaotic day of the season, and it was worth it.",
     tags: ["webhooks", "data-sync", "incident-response", "placements"],
     diagram: "inc-007-before-after",
+  },
+  {
+    id: "INC-008",
+    kind: "operational",
+    status: "RESOLVED",
+    severity: "SEV-2",
+    date: "2026-12",
+    duration: "Placement season, Phase 1",
+    title: "Companies wanted walk-ins open to everyone. The portal only allowed their own applicants.",
+    plainHappened:
+      "Some companies wanted to interview anyone interested, but our system only let them see students who had already applied to them.",
+    plainDid:
+      "Created a stand-in company in the system and opened a separate sign-up for each of those companies, so any student could apply.",
+    plainLearned: "When the system doesn't fit the situation, find a way that works today and fix the system later.",
+    impact:
+      "Digital walk-ins were built for students who hadn't cleared a company's online assessment: they had to be registered for that company's job form and have taken its OA. Then some companies asked to open walk-ins to every student, not just their own applicants. The portal had no way to do that, and students were missing interview chances in the middle of placement day.",
+    summary:
+      "Under pressure, I created a placeholder company called \"Placement Walkin\" in our portal and opened a new job form under it for each company that wanted an open walk-in. Any student could register, and those registrations became the walk-in list — the same kind of fix as INC-002 (Ghost OA): model the exception with pieces that already exist. The total number of interviews scheduled that season grew by more than 38%, because of walk-ins.",
+    timeline: [
+      { event: "Digital walk-ins running: open only to students registered for that company's job form who took its OA" },
+      { event: "Some companies ask to open walk-ins to everyone, beyond their own applicants" },
+      { event: "The portal's walk-in rules can't express \"anyone can apply\"" },
+      { event: "Created a placeholder company, \"Placement Walkin\", in the portal" },
+      { event: "For each company's open walk-in, opened a new job form under it and collected registrations from any student" },
+      { event: "Shared those registrations as the walk-in list for the company" },
+      { event: "The total number of interviews scheduled grew by more than 38%, because of walk-ins" },
+    ],
+    rootCause:
+      "The walk-in feature assumed a walk-in always comes from a company's existing applicant pool. Some recruiters wanted to look beyond it, and the data model had no place for that.",
+    whatFailed: ["Regular walk-ins: limited to registered students who took the OA"],
+    resolution: [
+      "A placeholder company, \"Placement Walkin\", as a container for open walk-ins",
+      "One job form per company's open walk-in, open to every student",
+      "Registrations from those forms used as the walk-in list",
+    ],
+    actionItems: [
+      { done: true, text: "Open walk-ins running through the placeholder company" },
+      { done: false, text: "Build open walk-ins as a proper option, so no placeholder company is needed" },
+    ],
+    lesson:
+      "Second time this season: when the system's rules don't fit what's actually happening, model the exception with pieces that already exist and ship it now (like Ghost OA, INC-002). The proper feature can come after the students have had their interviews.",
+    tags: ["placements", "data-modeling", "operations", "walk-ins"],
+    diagram: "inc-008-walkins",
   },
 ];
