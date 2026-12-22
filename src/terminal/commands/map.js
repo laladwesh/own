@@ -1,15 +1,14 @@
 import { h } from "../h.js";
 import { Lines, Run } from "../ui.jsx";
 
-// The topographic background this used to describe is gone; kept as a pointer so old muscle
-// memory still lands somewhere.
+// Old background commands; kept as pointers so old muscle memory still lands somewhere.
 export default {
   name: "map",
   group: "me",
-  summary: "(renamed) see `sky`",
+  summary: "(renamed) see `route`",
   usage: "map",
   example: "map",
   run(args, ctx) {
-    return h(Lines, { lines: [h("span", null, "new background: night at IITG. try ", h(Run, { cmd: "sky", run: ctx.run }, "sky"), ".")] });
+    return h(Lines, { lines: [h("span", null, "new background: next station. try ", h(Run, { cmd: "route", run: ctx.run }, "route"), ".")] });
   },
 };

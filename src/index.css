@@ -407,185 +407,231 @@ input:focus-visible {
   .sidebar { animation: none; }
 }
 
-/* ───────── Sky background: "late night at IITG, printed on riso" ───────── */
-.sky-bg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  z-index: -1;
+/* ───────── Railway background: "next station" (Lucknow → Guwahati → Gurugram) ───────── */
+.railway-strip {
+  position: relative;
+  margin: 40px 0;
+}
+
+.railway-strip-bleed {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
   overflow: hidden;
-  pointer-events: none;
   background: var(--bg);
 }
 
-.sky-svg {
+.railway-svg {
   position: absolute;
   top: 0;
   left: 0;
 }
 
-/* riso blue: sky + water halftone */
-.sky-ink-blue {
+.railway-ink-blue {
   fill: #0078bf;
   mix-blend-mode: multiply;
-  opacity: 0.62;
+  opacity: 0.5;
 }
 
-/* riso pink: the moon, offset ~1.5px/1px for the misregistered-plate look */
-.sky-ink-pink {
+.railway-ink-pink {
   fill: #ff48b0;
   mix-blend-mode: multiply;
-  opacity: 0.62;
+  opacity: 0.6;
 }
 
-.sky-moon-label {
-  position: absolute;
-  margin: 0;
-  transform: translateX(-50%);
-  color: var(--faint);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-align: center;
-  white-space: nowrap;
-}
-
-/* oversized outlined type, ink-only, confined to the margins */
-.sky-type text {
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 1px;
-  font-family: "JetBrains Mono", monospace;
-  font-weight: 700;
-  opacity: 0.1;
-}
-
-.sky-num {
-  opacity: 0.08;
-}
-
-.sky-num--left {
-  text-anchor: start;
-}
-
-.sky-num--right {
-  text-anchor: end;
-}
-
-/* the horizon: hills are line art (paper-coloured fill just occludes what's behind), the
-   campus is a solid dark silhouette with window cut-outs. */
-.sky-hill {
-  fill: var(--bg);
-  stroke: var(--text);
-  stroke-width: 1.2px;
-  vector-effect: non-scaling-stroke;
-}
-
-.sky-hill--back {
-  stroke-width: 1px;
-  opacity: 0.45;
-}
-
-.sky-hill--front {
-  opacity: 0.7;
-}
-
-.sky-building {
+.railway-ink {
   fill: var(--text);
+}
+
+.railway-hill--back {
+  opacity: 0.32;
+}
+
+.railway-hill--front {
+  opacity: 0.55;
+}
+
+.railway-building {
   opacity: 0.8;
 }
 
-.sky-window {
+.railway-window {
   fill: var(--bg);
-  opacity: 0.2;
+  opacity: 0.25;
 }
 
-.sky-window--up {
+.railway-window--up {
   fill: #e8a33d;
   opacity: 1;
 }
 
-.sky-window--degraded {
+.railway-window--degraded {
   fill: #e8a33d;
   opacity: 0.55;
 }
 
-.sky-window--down {
+.railway-window--down {
   fill: var(--bg);
-  opacity: 0.2;
+  opacity: 0.25;
 }
 
-.sky-window[tabindex] {
+.railway-window[tabindex] {
   pointer-events: auto;
   cursor: default;
 }
 
-.sky-river {
-  fill: none;
-  stroke: #0078bf;
-  stroke-width: 1.3px;
-  stroke-dasharray: 14 10;
-  opacity: 0.4;
-  mix-blend-mode: multiply;
-  vector-effect: non-scaling-stroke;
-}
-
-.sky-boat {
+.railway-track rect {
   fill: var(--text);
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
-.sky-grain {
-  opacity: 0.6;
+.railway-train-body {
+  fill: #0078bf;
+  opacity: 0.85;
+}
+
+.railway-train-window {
+  fill: #f2c230;
+  opacity: 0.8;
+}
+
+.railway-train-stripe {
+  fill: #f2c230;
+}
+
+.railway-train-light {
+  fill: #e8a33d;
+}
+
+.railway-boards {
+  position: absolute;
+  right: 16px;
+  bottom: 10px;
+  left: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   pointer-events: none;
 }
 
-.sky-caption {
+.railway-caption {
   position: absolute;
+  bottom: 6px;
   left: 50%;
   margin: 0;
   transform: translateX(-50%);
   color: var(--muted);
-  font-size: 12px;
-  letter-spacing: 0.02em;
+  font-size: 11px;
+  letter-spacing: 0.03em;
   white-space: nowrap;
+  pointer-events: none;
 }
 
 @media (max-width: 639px) {
-  .sky-caption {
-    font-size: 11px;
+  .railway-caption {
+    font-size: 10px;
+  }
+
+  .railway-boards {
+    bottom: 6px;
+    gap: 8px;
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .sky-river--animate path {
-    animation: sky-river-drift 30s linear infinite;
-  }
+/* station boards: railway-yellow, chunky pixel flip on hover/focus */
+.station-board {
+  position: relative;
+  display: block;
+  width: 150px;
+  height: 56px;
+  color: var(--text);
+  text-decoration: none;
+  perspective: 600px;
+  pointer-events: auto;
+}
 
-  .sky-boat--animate {
-    animation: sky-boat-bob 6s ease-in-out infinite;
+.station-board-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.3s steps(6, end);
+  transform-style: preserve-3d;
+}
+
+.station-board--flipped .station-board-inner {
+  transform: rotateX(180deg);
+}
+
+.station-board-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 8px;
+  background: #f2c230;
+  border: 1px solid var(--text);
+  backface-visibility: hidden;
+}
+
+.station-board-back {
+  transform: rotateX(180deg);
+}
+
+.station-board-line1 {
+  font-family: "Clash Display", "JetBrains Mono", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.station-board-line2 {
+  margin-top: 2px;
+  font-size: 9px;
+  letter-spacing: 0.03em;
+}
+
+.station-board-date {
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.station-board-detail {
+  margin-top: 3px;
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.station-board-post {
+  position: absolute;
+  bottom: -10px;
+  width: 4px;
+  height: 10px;
+  background: var(--text);
+  opacity: 0.6;
+}
+
+.station-board-post--l {
+  left: 14px;
+}
+
+.station-board-post--r {
+  right: 14px;
+}
+
+@media (max-width: 639px) {
+  .station-board {
+    width: 118px;
+    height: 46px;
   }
 }
 
-@keyframes sky-river-drift {
-  from {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: -120;
+@media (prefers-reduced-motion: reduce) {
+  .station-board-inner {
+    transition: none;
   }
 }
-
-@keyframes sky-boat-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-1px);
-  }
-}
-
 
 /* ───────── Terminal output ───────── */
 .term-run,

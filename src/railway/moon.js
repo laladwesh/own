@@ -1,0 +1,31 @@
+// Real current moon phase — see the (deleted) sky background's version for how this was derived
+// and checked; identical math, just relocated.
+const SYNODIC_DAYS = 29.530588853;
+const REF_NEW_MOON = Date.UTC(2000, 0, 6, 18, 14, 0);
+
+export function moonPhase(date = new Date()) {
+  const days = (date.getTime() - REF_NEW_MOON) / 86400000;
+  const frac = ((days % SYNODIC_DAYS) + SYNODIC_DAYS) % SYNODIC_DAYS;
+  return frac / SYNODIC_DAYS;
+}
+
+const NAMES = [
+  [0.02, "New Moon"], [0.23, "Waxing Crescent"], [0.27, "First Quarter"], [0.48, "Waxing Gibbous"],
+  [0.52, "Full Moon"], [0.73, "Waning Gibbous"], [0.77, "Last Quarter"], [0.98, "Waning Crescent"], [1.01, "New Moon"],
+];
+
+export function moonPhaseName(phase) {
+  for (const [upTo, name] of NAMES) if (phase <= upTo) return name;
+  return "New Moon";
+}
+
+export function moonIllumination(phase) {
+  return Math.round((1 - Math.cos(phase * 2 * Math.PI)) * 50);
+}
+
+export function isMoonPixelLit(nx, ny, phase) {
+  const theta = phase * 2 * Math.PI;
+  const a = Math.cos(theta);
+  const edge = Math.sqrt(Math.max(0, 1 - ny * ny));
+  return Math.sin(theta) >= 0 ? nx >= a * edge : nx <= -a * edge;
+}
