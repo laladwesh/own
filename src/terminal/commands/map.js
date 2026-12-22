@@ -5,10 +5,10 @@ import { Lines, Run } from "../ui.jsx";
 export default {
   name: "map",
   group: "me",
-  summary: "(renamed) see `trace`",
+  summary: "(renamed) see `bg`",
   usage: "map",
   example: "map",
   run(args, ctx) {
-    return h(Lines, { lines: [h("span", null, "new background: full stack, literally. try ", h(Run, { cmd: "trace", run: ctx.run }, "trace"), ".")] });
+    return h(Lines, { lines: [h("span", null, "new background: generative Truchet tiles. try ", h(Run, { cmd: "bg", run: ctx.run }, "bg"), ".")] });
   },
 };
