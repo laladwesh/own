@@ -8,6 +8,20 @@ export default {
   usage: "bg",
   example: "bg",
   run(args, ctx) {
-    return h(Lines, { lines: [h("span", null, "new background: full stack, literally. try ", h(Run, { cmd: "trace", run: ctx.run }, "trace"), ".")] });
+    return h(Lines, {
+      lines: [
+        h(
+          "span",
+          null,
+          "generative Truchet tiles, seeded by the latest commit. try ",
+          h(Run, { cmd: "10print", run: ctx.run }, "10print"),
+          ", ",
+          h(Run, { cmd: "reseed", run: ctx.run }, "reseed"),
+          " or ",
+          h(Run, { cmd: "trace", run: ctx.run }, "trace"),
+          "."
+        ),
+      ],
+    });
   },
 };
