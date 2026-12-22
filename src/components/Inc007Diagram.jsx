@@ -61,35 +61,6 @@ const Label = ({ x, y, children }) => (
 const Wide = () => (
   <svg className="diag-svg diag-wide" viewBox="0 0 800 300" aria-hidden="true">
     <defs>
-      <Arrow id="i7-w" />
-    </defs>
-
-    <Label x={10} y={16}>BEFORE</Label>
-    <Box x={10} y={24} w={170} h={50} a="approve offer" />
-    <Box x={260} y={24} w={190} h={50} a="email" b="own try/catch, never blocks" />
-    <Line d="M180 49 L258 49" marker="i7-w" />
-    <Box x={260} y={96} w={190} h={50} a="webhook: block on portal" b="one attempt" />
-    <Line d="M180 60 L180 121 L258 121" marker="i7-w" />
-    <Cross x={495} y={121} />
-    <Line d="M450 121 L483 121" />
-    <Line d="M507 121 L600 121" dashed marker="i7-w" />
-    <Box x={600} y={96} w={190} h={50} dashed a="lost, no retry" b="only a log warning" />
-
-    <line x1="10" x2="790" y1="178" y2="178" stroke="var(--border)" strokeWidth="1" />
-
-    <Label x={10} y={198}>AFTER</Label>
-    <Box x={10} y={206} w={170} h={50} a="approve offer" />
-    <Box x={260} y={206} w={190} h={50} dashed a="email" b="already isolated, never blocking" />
-    <Line d="M180 231 L258 231" dashed marker="i7-w" />
-    <Box x={260} y={206} w={0} h={0} />
-    <Box x={260} y={262} w={0} h={0} />
-    <Box x={400} y={206} w={0} h={0} />
-  </svg>
-);
-
-const Wide2 = () => (
-  <svg className="diag-svg diag-wide" viewBox="0 0 800 300" aria-hidden="true">
-    <defs>
       <Arrow id="i7-w2" />
     </defs>
 
@@ -156,7 +127,7 @@ const Inc007Diagram = () => (
     role="img"
     aria-label="Before: approving an offer fired a webhook to block the student on the placement portal with only one attempt; under load some of those calls failed and were silently lost, logged only as a warning, leaving the student blocked in D-Day but still active on the placement portal. The confirmation email ran separately in its own try/catch and was never able to block the sync. After: the same webhook now retries on failure, and the email remains isolated as before."
   >
-    <Wide2 />
+    <Wide />
     <Narrow />
     <figcaption className="diag-notes">
       <span>fixed by hand in the control room, then a retry so it can't happen silently again</span>

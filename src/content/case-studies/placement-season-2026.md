@@ -46,6 +46,8 @@ Phase 1 didn't speed up because any one of these pieces is clever on its own. It
 
 ## What I learned
 
+What went wrong on day one → [INC-007](/incidents/INC-007).
+
 The gate check taught me the most, mostly by being less clever than I expected it to be. I went in planning to check a student against one company's one slot; what shipped checks every job and slot at once, and that's the right call — a student who's eligible anywhere on the floor that day should not be turned away because the door only knew about one process. Simpler rules survive contact with a few hundred students moving between rooms better than precise ones do.
 
 The infra side taught me the opposite lesson: more workers isn't more capacity if they're all fighting over the same database connections. Eight processes that share the load cleanly beat sixteen that spend their time waiting on each other.

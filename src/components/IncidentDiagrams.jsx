@@ -1,6 +1,7 @@
 // Printed schematics for postmortems: ink on paper, plain SVG, no colour.
 // A diagram is picked by the incident's `diagram` id.
 import CcdInternetBeforeAfter from "./ConnectivityDiagram";
+import Inc007Diagram from "./Inc007Diagram";
 
 const ROLES = ["ROLE A", "ROLE B", "ROLE C"];
 const CAP = "registered ∩ attended";
@@ -107,4 +108,8 @@ const GhostOaFanout = () => (
   </figure>
 );
 
-export const DIAGRAMS = { "ghost-oa-fanout": GhostOaFanout, "ccd-internet-before-after": CcdInternetBeforeAfter };
+export const DIAGRAMS = {
+  "ghost-oa-fanout": GhostOaFanout,
+  "ccd-internet-before-after": CcdInternetBeforeAfter,
+  "inc-007-before-after": Inc007Diagram,
+};
