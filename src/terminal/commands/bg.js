@@ -8,8 +8,6 @@ export default {
   usage: "bg",
   example: "bg",
   run(args, ctx) {
-    return h(Lines, {
-      lines: [h("span", null, "the background is a map of my work. ", h(Run, { cmd: "map", run: ctx.run }, "map"), " for details.")],
-    });
+    return h(Lines, { lines: [h("span", null, "new background: night at IITG. try ", h(Run, { cmd: "sky", run: ctx.run }, "sky"), ".")] });
   },
 };

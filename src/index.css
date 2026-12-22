@@ -407,145 +407,185 @@ input:focus-visible {
   .sidebar { animation: none; }
 }
 
-/* ───────── Topographic background (real GitHub contribution data) ───────── */
-.topo-bg {
+/* ───────── Sky background: "late night at IITG, printed on riso" ───────── */
+.sky-bg {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   z-index: -1;
+  overflow: hidden;
   pointer-events: none;
   background: var(--bg);
-  /* a faint graph-paper base, visible on its own until the live data arrives */
-  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
-  background-size: 28px 28px;
-  opacity: 0.6;
 }
 
-.topo-svg {
+.sky-svg {
   position: absolute;
   top: 0;
   left: 0;
-  opacity: 0;
-  transition: opacity 0.6s ease-out;
 }
 
-.topo-svg--in {
-  opacity: 1;
+/* riso blue: sky + water halftone */
+.sky-ink-blue {
+  fill: #0078bf;
+  mix-blend-mode: multiply;
+  opacity: 0.62;
 }
 
-.topo-line {
+/* riso pink: the moon, offset ~1.5px/1px for the misregistered-plate look */
+.sky-ink-pink {
+  fill: #ff48b0;
+  mix-blend-mode: multiply;
+  opacity: 0.62;
+}
+
+.sky-moon-label {
+  position: absolute;
+  margin: 0;
+  transform: translateX(-50%);
+  color: var(--faint);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* oversized outlined type, ink-only, confined to the margins */
+.sky-type text {
   fill: none;
   stroke: var(--text);
   stroke-width: 1px;
-  stroke-opacity: 0.2;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  opacity: 0.1;
+}
+
+.sky-num {
+  opacity: 0.08;
+}
+
+.sky-num--left {
+  text-anchor: start;
+}
+
+.sky-num--right {
+  text-anchor: end;
+}
+
+/* the horizon: hills are line art (paper-coloured fill just occludes what's behind), the
+   campus is a solid dark silhouette with window cut-outs. */
+.sky-hill {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 1.2px;
   vector-effect: non-scaling-stroke;
 }
 
-.topo-line--index {
-  stroke-width: 1.3px;
-  stroke-opacity: 0.32;
+.sky-hill--back {
+  stroke-width: 1px;
+  opacity: 0.45;
 }
 
-.topo-peak {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translate(-50%, -100%);
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  cursor: default;
-  pointer-events: auto;
+.sky-hill--front {
+  opacity: 0.7;
 }
 
-.topo-peak-mark {
-  color: var(--faint);
-  font-size: 10px;
+.sky-building {
+  fill: var(--text);
+  opacity: 0.8;
 }
 
-.topo-peak-label {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  white-space: nowrap;
+.sky-window {
+  fill: var(--bg);
+  opacity: 0.2;
 }
 
-.topo-peak-date {
-  color: var(--faint);
-  font-size: 10px;
-}
-
-.topo-peak-card {
-  position: absolute;
-  bottom: 100%;
-  width: max-content;
-  max-width: 220px;
-  margin-bottom: 6px;
-  padding: 6px 10px;
-  color: var(--text);
-  font-size: 11px;
-  white-space: normal;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s ease;
-}
-
-.topo-peak-card a {
-  color: inherit;
-}
-
-.topo-peak:hover .topo-peak-card,
-.topo-peak:focus-within .topo-peak-card {
+.sky-window--up {
+  fill: #e8a33d;
   opacity: 1;
+}
+
+.sky-window--degraded {
+  fill: #e8a33d;
+  opacity: 0.55;
+}
+
+.sky-window--down {
+  fill: var(--bg);
+  opacity: 0.2;
+}
+
+.sky-window[tabindex] {
   pointer-events: auto;
+  cursor: default;
 }
 
-.topo-here {
+.sky-river {
+  fill: none;
+  stroke: #0078bf;
+  stroke-width: 1.3px;
+  stroke-dasharray: 14 10;
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+  vector-effect: non-scaling-stroke;
+}
+
+.sky-boat {
+  fill: var(--text);
+  opacity: 0.6;
+}
+
+.sky-grain {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.sky-caption {
   position: absolute;
+  left: 50%;
   margin: 0;
-  transform: translateY(-50%);
+  transform: translateX(-50%);
   color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-}
-
-.topo-legend {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  margin: 0;
-  color: var(--faint);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
 @media (max-width: 639px) {
-  .topo-peak,
-  .topo-here {
-    font-size: 10px;
-  }
-
-  .topo-legend {
-    right: 8px;
-    bottom: 8px;
-    max-width: 70vw;
-    font-size: 9px;
-    white-space: normal;
-    text-align: right;
+  .sky-caption {
+    font-size: 11px;
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .topo-svg {
-    transition: none;
+@media (prefers-reduced-motion: no-preference) {
+  .sky-river--animate path {
+    animation: sky-river-drift 30s linear infinite;
+  }
+
+  .sky-boat--animate {
+    animation: sky-boat-bob 6s ease-in-out infinite;
   }
 }
+
+@keyframes sky-river-drift {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes sky-boat-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1px);
+  }
+}
+
 
 /* ───────── Terminal output ───────── */
 .term-run,

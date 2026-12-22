@@ -16,6 +16,7 @@ import git from "./git.js";
 import hire from "./hire.js";
 import bg from "./bg.js";
 import map from "./map.js";
+import sky from "./sky.js";
 import resistor from "./resistor.js";
 import bin from "./bin.js";
 import hex from "./hex.js";
@@ -78,7 +79,7 @@ import follow from "./follow.js";
 
 export const commands = [
   help, man, ls, cd, pwd, cat, tree, open, history, clear, autoclear, tuneCmd, explainCmd, glossaryCmd, exit,
-  whoami, neofetch, git, hire, bg, map, journalctl, incidents, ghostOa, oaCheck, agnigarh, notesCmd, nowCmd, replay, status, who, presenceCmd, wall,
+  whoami, neofetch, git, hire, bg, map, sky, journalctl, incidents, ghostOa, oaCheck, agnigarh, notesCmd, nowCmd, replay, status, who, presenceCmd, wall,
   kubectl, docker, gh, systemctl, helm, terraform, uptime, top,
   resistor, bin, hex, ohm,
   grep, wc, head, sort, theme,

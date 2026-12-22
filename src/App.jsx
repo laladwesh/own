@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { motion, MotionConfig } from "framer-motion";
 import styles from "./style";
-import TopoBackground from "./topo/TopoBackground";
+import SkyBackground from "./sky/SkyBackground";
 import Daemon from "./daemon/Daemon";
 import FollowSign from "./daemon/FollowSign";
 import Presence from "./presence/Presence";
@@ -27,7 +27,7 @@ const App = () => {
     <MotionConfig reducedMotion="user">
       <div className="w-full">
         <a href={pathname === "/" ? "#home" : "#content"} className="skip-link">Skip to content</a>
-        <TopoBackground />
+        <SkyBackground />
         <Daemon />
         <FollowSign />
         <Presence />

@@ -141,6 +141,7 @@ export const notes = {
   oaCounter: "every one of these is a student's laptop, checked before a real test",
   follow: "if you like what I build, this is how you keep up with it \u2192",
   next: "this one's real :)",
+  sky: "this is my campus at night. each lit window is one of my live servers.",
 };
 
 // "How I'd explain this at home": one warm line for the main sections.

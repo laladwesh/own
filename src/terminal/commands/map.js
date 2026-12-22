@@ -1,16 +1,15 @@
 import { h } from "../h.js";
-import { MapOutput } from "../mapUi.jsx";
+import { Lines, Run } from "../ui.jsx";
 
+// The topographic background this used to describe is gone; kept as a pointer so old muscle
+// memory still lands somewhere.
 export default {
   name: "map",
   group: "me",
-  summary: "an ASCII look at the topographic background",
+  summary: "(renamed) see `sky`",
   usage: "map",
   example: "map",
-  description:
-    "The page's background is a contour map built from my real GitHub contribution history — busy weeks are hills, quiet ones are plains. This prints a small text version, with the named peaks.",
   run(args, ctx) {
-    ctx.discover?.("map");
-    return h(MapOutput);
+    return h(Lines, { lines: [h("span", null, "new background: night at IITG. try ", h(Run, { cmd: "sky", run: ctx.run }, "sky"), ".")] });
   },
 };

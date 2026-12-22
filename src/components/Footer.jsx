@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import DeployLine from "./DeployLine";
 import FollowDevice from "./FollowDevice";
 import Invite from "./Invite";
+import PencilNote from "./PencilNote";
 import { ghLink } from "../lib/follow";
 
 // A pixel heart in the same style as the daemon, drawn in the ink colour.
@@ -64,6 +65,7 @@ const Footer = () => {
       <p className="footer-credit">
         Made with <Heart /> by Avinash and <ClaudeCodeMark />
       </p>
+      <PencilNote id="sky" />
     </footer>
   );
 };
