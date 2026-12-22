@@ -2281,3 +2281,206 @@ a.inc-head:hover .inc-title {
   font-size: 13px;
   color: var(--muted);
 }
+
+/* ───────── Deployment pass ("what's next") ───────── */
+.pass {
+  display: flex;
+  margin-top: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 1px rgba(26, 26, 26, 0.06), 0 12px 24px -14px rgba(26, 26, 26, 0.22);
+  transform: rotate(-0.5deg);
+  transition: transform 0.3s ease-out;
+}
+
+.pass:hover {
+  transform: rotate(0deg);
+}
+
+.pass-main {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 20px 24px;
+}
+
+.pass-top {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  border-bottom: 1px dashed var(--border);
+}
+
+.pass-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.pass-row,
+.pass-field {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.pass-row--split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  padding-top: 10px;
+  margin-top: 2px;
+  border-top: 1px dashed var(--border);
+}
+
+.pass-label {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.pass-value {
+  font-weight: 700;
+}
+
+.pass-dest {
+  font-family: "Clash Display", "JetBrains Mono", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  word-spacing: 0.1em;
+}
+
+.pass-field--status .pass-value {
+  color: var(--highlight);
+}
+
+.pass-stamp {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  padding: 6px 12px;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  border: 2px solid var(--text);
+  outline: 1px solid var(--text);
+  outline-offset: 3px;
+  opacity: 0;
+  transform: rotate(-8deg) scale(1.3);
+}
+
+.pass-stamp p {
+  margin: 0;
+}
+
+.pass-stamp--in {
+  opacity: 0.8;
+  transform: rotate(-8deg) scale(1);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s linear;
+}
+
+.pass-stub {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 64px;
+  padding: 16px 6px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-align: center;
+  border-left: 1px dashed var(--border);
+  writing-mode: vertical-rl;
+}
+
+@media (max-width: 619px) {
+  .pass {
+    flex-direction: column;
+  }
+
+  .pass-stamp {
+    position: static;
+    display: inline-block;
+    margin-top: 16px;
+  }
+
+  .pass-stub {
+    flex-direction: row;
+    width: auto;
+    border-top: 1px dashed var(--border);
+    border-left: 0;
+    writing-mode: horizontal-tb;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pass,
+  .pass-stamp {
+    transition: none;
+  }
+}
+
+/* ───────── Pre-deploy checklist ───────── */
+.predeploy {
+  margin-top: 20px;
+}
+
+.predeploy-cmd {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.predeploy-plain {
+  margin-top: 6px;
+  color: var(--muted);
+}
+
+.predeploy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.predeploy-box {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.predeploy-box--done {
+  color: var(--highlight);
+}
+
+.predeploy-footer {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ───────── Pipeline: the queued final stage ───────── */
+.stage--queued {
+  opacity: 0.85;
+}
+
+.job-head--queued {
+  border-style: dashed;
+}
+
+.job-status--queued {
+  color: var(--muted);
+  font-style: italic;
+}

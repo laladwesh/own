@@ -1183,7 +1183,7 @@ const Terminal = forwardRef(function Terminal(
           </button>
           {"  /  tab complete"}
           {presence.connected && presence.online.total > 0 && `  /  ${presence.online.total} online`}
-          {now.lookingForShort && `  /  open to: ${now.lookingForShort}`}
+          {now.nextShort && `  /  ${now.nextShort}`}
         </span>
       </div>
 

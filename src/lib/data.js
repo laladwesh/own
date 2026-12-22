@@ -14,6 +14,7 @@ import {
 import repoData from "../data/github-projects.json";
 import { slug, startOf } from "./util.js";
 import { now, nowNotes } from "../constants/now.js";
+import { next } from "../constants/next.js";
 import { notes } from "./notes.js";
 import { caseStudies } from "./caseStudies.js";
 
@@ -131,11 +132,25 @@ export const ports = [
 ].filter(([, url]) => url);
 
 export const serviceSpec = {
-  // Only while "lookingFor" is filled in (see src/constants/now.js).
-  ...(now.lookingFor ? { "# open to opportunities": "", status: "open", lookingFor: now.lookingFor } : {}),
+  // Only while there is something to report (see src/constants/now.js).
+  ...(now.next ? { "# next": "", status: "scheduled", next: now.next } : {}),
   kind: "Service",
   metadata: { name: "avinash" },
   spec: { ports: ports.map(([name, url]) => ({ name, url })) },
+};
+
+// ───────────── next ("cat next.yaml", the deployment pass) ─────────────
+export const nextSpec = {
+  kind: "Deployment",
+  metadata: { name: "avinash-next" },
+  spec: {
+    from: `${edu.title} · ECE'27`,
+    to: `${next.company} · ${next.team}`,
+    role: next.role,
+    base: next.location,
+    deploy: next.joining,
+    status: next.status,
+  },
 };
 
 const group = (key) => skills.find((g) => g.key === key);

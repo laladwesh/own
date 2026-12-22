@@ -1,12 +1,14 @@
 ---
 title: "What I'm learning: Kubernetes, ArgoCD and Terraform"
 date: "2026-10"
-updated: "2026-10-08"
+updated: "2026-12-22"
 summary: "A learning log. I run production apps on one VM with Docker, PM2 and Nginx. Here is what I am learning next, why, and the plan."
 tags: [kubernetes, argocd, terraform, learning]
 ---
 
 ## Where I am
+
+Next stop: DevOps Platform Engineer at Houlihan Lokey. The checklist below now has a deadline.
 
 Everything I run in production today sits on a few Oracle Cloud VMs. The tools are Docker, PM2, Nginx and GitHub Actions. That setup has taught me a lot, and it has also hurt me once. [Losing my home directory](/incidents/INC-001) was one VM and one typo. The [OA Check case study](/projects/oa-check) is another piece of work that runs on the same kind of setup.
 
@@ -28,6 +30,7 @@ So that when something outgrows one VM, I already know the path. I do not want t
 - [ ] ArgoCD deploying it from GitHub (GitOps)
 - [ ] Move one of my client apps onto it
 - [ ] Write up what broke
+- [ ] OpenTelemetry + SLOs / error budgets
 
 ## Notes so far
 

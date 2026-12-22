@@ -27,7 +27,7 @@ const Contact = () => {
       yaml={yamlLines(spec)}
       wide={
         <>
-          {now.lookingFor && <p className="contact-open">Open to opportunities: {now.lookingFor}.</p>}
+          {now.next && <p className="contact-open">Next: {now.next}</p>}
           <Wide
           rows={ports.map(([name, url]) => [
             name,

@@ -78,6 +78,10 @@ export const explain = {
     sub: "Short write-ups of things I fixed or learned.",
     text: "These are short notes I wrote down while the details were fresh: things I fixed, set up or got wrong.",
   },
+  next: {
+    sub: "What happens after graduation.",
+    text: "I accepted a job offer. This is it, written up the way the rest of this site talks about things: as a deployment that's been scheduled but hasn't shipped yet.",
+  },
 };
 
 // Plain names for the labels in an incident report.
@@ -136,6 +140,7 @@ export const notes = {
   oaGap: "the check now remembers the last two hours, and comes back during the test",
   oaCounter: "every one of these is a student's laptop, checked before a real test",
   follow: "if you like what I build, this is how you keep up with it \u2192",
+  next: "this one's real :)",
 };
 
 // "How I'd explain this at home": one warm line for the main sections.
@@ -146,6 +151,7 @@ export const atHome = {
   incidents: "A postmortem is like a pilot's debrief after a flight: what happened, why, and what changes next time.",
   incident: "This is like a pilot's debrief: what happened, why, and what changes next time.",
   status: "This is like the row of lights on a fuse box: green means that part of the site is working.",
+  next: "I got a job. After I graduate, I'm joining Houlihan Lokey in Gurugram to build and run the systems their data team uses.",
 };
 
 // The same, one per case study.

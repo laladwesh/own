@@ -2,19 +2,33 @@ import { h } from "../h.js";
 import { Lines, Muted, Run, Strong, Ext } from "../ui.jsx";
 import { commits } from "../fs.js";
 import { BUILD } from "../../lib/deploy.js";
+import { next } from "../../constants/next.js";
 import { followRun } from "./follow.js";
+
+// Not a commit to this repo — a milestone, kept visually apart from the real history below it
+// (no hash, not clickable with `git show`).
+const milestoneLine = () =>
+  h(
+    "span",
+    null,
+    h(Strong, null, "* (tag: v2027) "),
+    `accept offer: ${next.role} @ ${next.company} · ${new Date(next.offerDate).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}`
+  );
 
 const log = (ctx) =>
   h(Lines, {
-    lines: commits.map((c, i) =>
-      h(
-        "span",
-        null,
-        h(Run, { cmd: `git show ${c.hash}`, run: ctx.run }, c.hash),
-        i === 0 ? h(Strong, null, " (HEAD)") : null,
-        ` ${c.date} ${c.title}, ${c.org}`
-      )
-    ),
+    lines: [
+      milestoneLine(),
+      ...commits.map((c, i) =>
+        h(
+          "span",
+          null,
+          h(Run, { cmd: `git show ${c.hash}`, run: ctx.run }, c.hash),
+          i === 0 ? h(Strong, null, " (HEAD)") : null,
+          ` ${c.date} ${c.title}, ${c.org}`
+        )
+      ),
+    ],
   });
 
 // `git log -1`: the real last commit of this site, from the build.

@@ -60,15 +60,15 @@ export const caseStudiesIndexSeo = {
   imageAlt: "Case studies by Avinash Gupta",
 };
 
-// An unfinished "open to" line (still carrying the draft marker) only shows in `npm run dev`.
-const openTo = isDraftText(now.lookingForShort) && !SHOW_DRAFTS ? "" : now.lookingForShort;
+// An unfinished "next" line (still carrying the draft marker) only shows in `npm run dev`.
+const nextLine = isDraftText(now.nextShort) && !SHOW_DRAFTS ? "" : now.next;
 
 // The homepage: a description only (the title and the rest stay as they are).
 export const homeSeo = {
   title: "Avinash Gupta",
   descriptionOnly: true,
   path: "/",
-  description: `${NAME}: ${now.working}. Projects, case studies, incident postmortems and notes.${openTo ? ` Open to ${openTo}.` : ""}`,
+  description: `${NAME}: ${now.working}. Projects, case studies, incident postmortems and notes.${nextLine ? ` ${nextLine}` : ""}`,
 };
 
 export const NOTES_INTRO =

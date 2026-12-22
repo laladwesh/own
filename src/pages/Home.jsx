@@ -4,6 +4,7 @@ import { useSeo } from "../lib/useSeo";
 import { GlossScope } from "../components/Gloss";
 import {
   Hero,
+  DeploymentPass,
   About,
   Pipeline,
   Skills,
@@ -29,6 +30,9 @@ const Home = () => {
 
     <main className={`${styles.paddingX} flex justify-center`}>
       <div className={styles.boxWidth}>
+        <GlossScope>
+          <DeploymentPass />
+        </GlossScope>
         <GlossScope>
           <About />
         </GlossScope>

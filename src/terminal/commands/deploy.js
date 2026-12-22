@@ -2,6 +2,7 @@ import { h } from "../h.js";
 import { Sequence } from "../ui.jsx";
 import deployYml from "../../../.github/workflows/deploy.yml?raw";
 import { siteDomain } from "../../constants/index.js";
+import { next } from "../../constants/next.js";
 import { RealDeployLine } from "../deployUi.jsx";
 
 // The steps come from the real workflow file: its `- name:` entries and the `echo "..."`
@@ -27,11 +28,14 @@ export default {
   name: "deploy",
   group: "devops",
   summary: "run a pretend version of my real deploy pipeline",
-  usage: "deploy",
+  usage: "deploy [--production]",
   description:
     "Replays the steps of .github/workflows/deploy.yml (checkout, SSH to the VM, install, build, PM2, the two API proxies, nginx) with progress bars. The timings are invented and always sum to 42s.",
   example: "deploy",
   run(args, ctx) {
+    if (args.includes("--production")) {
+      return `scheduled: production deploy ${next.joining}. see you in ${next.location}.`;
+    }
     if (args.includes("--friday")) {
       ctx.discover?.("friday");
       return "Denied. We don't deploy on Fridays.";

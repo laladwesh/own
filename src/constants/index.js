@@ -52,6 +52,7 @@ import {
   SiVite,
   SiLatex,
   SiLeetcode,
+  SiOpentelemetry,
 } from "react-icons/si";
 
 import { FaAws, FaServer } from "react-icons/fa";
@@ -202,6 +203,7 @@ export const skills = [
       { id: "t-19", icon: SiTerraform, name: "Terraform" },
       { id: "t-17", icon: SiJenkins, name: "Jenkins" },
       { id: "t-18", icon: SiArgo, name: "ArgoCD" },
+      { id: "t-20b", icon: SiOpentelemetry, name: "OpenTelemetry" },
     ],
   },
   {

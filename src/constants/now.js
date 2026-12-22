@@ -1,16 +1,16 @@
 // What I'm doing right now. Shown in the hero terminal's status bar, the `now` command, the
 // contact section, `hire avinash` and the homepage meta description.
 //
-// lookingFor and lookingForShort feed the "open to" lines. (An unfinished value carrying the draft
-// marker would show in `npm run dev` only and be left out of the production build.)
+// next and nextShort feed the "what's next" lines, replacing the old "open to" ones now that
+// I've accepted an offer (see src/constants/next.js for the structured version of the same facts).
 export const now = {
   building: "Onawie, a self-hosted mini Vercel",
   learning: "Kubernetes, ArgoCD, Terraform",
   working: "Lead Student Coordinator, CCD IIT Guwahati",
-  lookingFor: "Full-time roles from 2027 in DevOps / SRE, backend, full-stack, or software engineering in general.",
+  next: "Joining Houlihan Lokey (Data Strategy Group) as a DevOps Platform Engineer after graduation, 2027.",
   // the same, short enough for the status bar
-  lookingForShort: "SDE & DevOps roles, full-time 2027",
-  updated: "2026-10-11",
+  nextShort: "next: DevOps Platform Engineer @ Houlihan Lokey",
+  updated: "2026-12-22",
 };
 
 // Slugs of the notes that `now` links to.

@@ -29,7 +29,7 @@ const ROLES = ["Lead Student Coordinator", "Software Developer Intern (Summer)",
 const INCIDENTS = ["INC-001", "INC-002", "INC-003"];
 
 const link = (label) => socialMedia.find((s) => s.label === label)?.link;
-const lookingFor = now.lookingFor && (SHOW_DRAFTS || !isDraftText(now.lookingFor)) ? now.lookingFor : "";
+const next = now.next && (SHOW_DRAFTS || !isDraftText(now.next)) ? now.next : "";
 const names = (key) => skillGroups.find((g) => g.key === key)?.items.map((i) => i.name).join(", ");
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -59,9 +59,9 @@ const DataSheet = () => {
       <h1 className="ds-name">{aboutMe.name}</h1>
       <p className="ds-role">Lead Student Coordinator, CCD · IIT Guwahati · ECE&apos;27</p>
 
-      {lookingFor && (
+      {next && (
         <p className="ds-open">
-          <span className="ds-tag">OPEN TO</span> {lookingFor}
+          <span className="ds-tag">NEXT</span> {next}
         </p>
       )}
 

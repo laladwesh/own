@@ -2,6 +2,7 @@ import { h } from "../h.js";
 import { Cell, Lines, Muted, Run } from "../ui.jsx";
 import { Timeline } from "../funUi.jsx";
 import { extraCurricular, projects } from "../../constants/index.js";
+import { next } from "../../constants/next.js";
 import { describeObject, projectStatus } from "../../lib/data.js";
 import { slug } from "../../lib/util.js";
 import { caseStudies } from "../../lib/caseStudies.js";
@@ -47,6 +48,24 @@ const cronjobs = () =>
     ],
   });
 
+// Not a real deployment like the ones above — this is the one that hasn't happened yet.
+const scheduledDeployments = () =>
+  h(Lines, {
+    lines: [
+      header([[10, "NAME"], [36, "DESTINATION"], [12, "STATUS"], [0, "WHEN"]]),
+      h(
+        "span",
+        null,
+        h(Cell, { w: 10 }, "avinash"),
+        h(Cell, { w: 36 }, `${slug(next.company)}/${slug(next.team)}`),
+        h(Cell, { w: 12 }, next.status),
+        next.joining
+      ),
+      " ",
+      h("span", null, "role: ", next.role, ", base: ", next.location),
+    ],
+  });
+
 const describe = (args, ctx) => {
   const [kind, name] = args;
   if (kind !== "deployment" || !name) return h(Muted, null, "usage: kubectl describe deployment <name>");
@@ -64,7 +83,7 @@ export default {
   name: "kubectl",
   group: "devops",
   summary: "projects as deployments (get deployments | get pods | describe | version)",
-  usage: "kubectl get deployments|pods|cronjobs   |   kubectl describe deployment <name>   |   kubectl version",
+  usage: "kubectl get deployments[ --scheduled]|pods|cronjobs   |   kubectl describe deployment <name>   |   kubectl version",
   example: "kubectl get deployments",
   subcommands: ["get", "describe", "version"],
   run(args, ctx) {
@@ -89,6 +108,10 @@ export default {
     }
     if (sub === "get") {
       const what = rest[0];
+      if ((what === "deployments" || what === "deployment" || what === "deploy") && rest.includes("--scheduled")) {
+        ctx.discover?.("scheduled");
+        return scheduledDeployments();
+      }
       if (what === "deployments" || what === "deployment" || what === "deploy") return deployments(ctx);
       if (what === "pods" || what === "pod") return pods();
       if (what === "cronjobs" || what === "cronjob") return cronjobs();

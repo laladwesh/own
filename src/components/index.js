@@ -1,6 +1,7 @@
 // All page sections, exported from one place.
 export { default as Navbar } from "./Navbar";
 export { default as Hero } from "./Hero";
+export { default as DeploymentPass } from "./DeploymentPass";
 export { default as About } from "./About";
 export { default as Pipeline } from "./Pipeline";
 export { default as Incidents } from "./Incidents";

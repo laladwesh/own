@@ -4,6 +4,7 @@ import { caseStudies, shortTitle } from "../lib/caseStudies";
 import { isRunning, stages } from "../lib/data";
 import { startOf } from "../lib/util.js";
 import { placeicon } from "../assets";
+import { next } from "../constants/next";
 import SectionHeading from "./SectionHeading";
 import { Gloss } from "./Gloss";
 
@@ -99,6 +100,22 @@ const Pipeline = () => {
         </button>
       )}
       <ol className="pipeline" ref={trackRef}>
+        {next.company && (
+          <li className="stage stage--queued">
+            <div className="stage-head">
+              <h3 className="sub-heading">{next.company}</h3>
+            </div>
+            <ul className="jobs">
+              <li className="job">
+                <div className="job-head job-head--queued">
+                  <span className="job-status job-status--queued">queued</span>
+                  <span className="job-title">{next.role}</span>
+                  <span className="job-dates">{next.joining}</span>
+                </div>
+              </li>
+            </ul>
+          </li>
+        )}
         {stages.map((org) => (
           <li key={org.organisation} className="stage">
             <div className="stage-head">

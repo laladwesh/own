@@ -18,7 +18,7 @@ export default {
     ctx.openMail(`${mail}?subject=${subject}`);
     return h(Lines, {
       lines: [
-        ...(now.lookingFor ? [`looking for: ${now.lookingFor}`] : []),
+        ...(now.next ? [`next: ${now.next}`] : []),
         "good choice. opening an email draft…",
         h("span", null, "Email     ", h(Ext, { href: mail }, mail.replace("mailto:", ""))),
         h("span", null, "LinkedIn  ", h(Ext, { href: find("LinkedIn") }, find("LinkedIn"))),

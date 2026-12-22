@@ -66,6 +66,7 @@ const buildRows = (info, up) => [
   ["Shell", [{ k: "text", text: info.shell }]],
   ["Langs", [{ k: "text", text: info.langs }]],
   ["Role", [{ k: "text", text: info.role }]],
+  ...(info.next ? [["Next", [{ k: "text", text: info.next }]]] : []),
   [
     "Uptime",
     [

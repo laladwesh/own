@@ -11,7 +11,7 @@ import {
 } from "../constants";
 import deployYml from "../../.github/workflows/deploy.yml?raw";
 import { slug, startOf, hashOf } from "../lib/util.js";
-import { aboutSpec, dockerfileLines, projectLinks, serviceSpec } from "../lib/data.js";
+import { aboutSpec, dockerfileLines, nextSpec, projectLinks, serviceSpec } from "../lib/data.js";
 import { linesToText, yamlLines } from "../lib/yaml.js";
 import { caseStudies } from "../lib/caseStudies.js";
 import { notePath, notes } from "../lib/notes.js";
@@ -63,6 +63,7 @@ export const root = dir("~", [
   file("avinash.yaml", linesToText(yamlLines(aboutSpec))),
   file("Dockerfile", linesToText(dockerfileLines)),
   file("service.yaml", linesToText(yamlLines(serviceSpec))),
+  file("next.yaml", linesToText(yamlLines(nextSpec))),
   file("resume.pdf", "Opens in a new tab.", { href: resumeLink }),
   file(".secrets", ["API_KEY=definitely-not-a-real-key", "DB_PASSWORD=hunter2 (just kidding)", "BEST_FRIEND=the daemon", "TODO=sleep, eventually", "LAST_WORDS=it worked on my machine"].join("\n")),
   dir(
