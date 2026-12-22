@@ -8,7 +8,7 @@ export default {
   summary: "redraw the background with a new random pattern",
   usage: "reseed   |   reseed --deploy",
   example: "reseed",
-  description: "The background is generative Truchet tiles, seeded by the latest commit. This picks a new random seed for this visit and redraws it; `reseed --deploy` goes back to the commit's own seed.",
+  description: "The background is a Voronoi mesh, seeded by the latest commit. This picks a new random seed for this visit and redraws it; `reseed --deploy` goes back to the commit's own seed.",
   run(args) {
     if (args.includes("--deploy")) {
       requestReseed("deploy");

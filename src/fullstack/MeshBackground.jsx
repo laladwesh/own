@@ -2,7 +2,16 @@ import { useEffect, useRef } from "react";
 import { Delaunay } from "d3-delaunay";
 import { BUILD } from "../lib/deploy";
 import { loadStatus } from "../lib/status";
-import { mulberry32, hashOf, siteCountFor, generateSites, siteAt } from "./mesh";
+import {
+  mulberry32,
+  hashOf,
+  siteCountFor,
+  generateSites,
+  siteAt,
+  MESH_BROADCAST_EVENT,
+  MESH_BROADCAST_RESULT_EVENT,
+  MESH_SCROLL_TO_SERVICE_EVENT,
+} from "./mesh";
 import { REESEED_EVENT } from "./reseedBus";
 
 // The page's background: a living Voronoi mesh, seeded by the latest commit. One viewport-sized
@@ -26,10 +35,6 @@ const STATUS_FILL = { up: "#5fb49c", degraded: "#e8a33d" };
 
 const CONTENT_SELECTOR =
   'section, footer, nav, .fs-window, .sheet-paper, .cs-card, .pass, .ds, button, a, input, textarea, select, [role="button"], .term-wrap, .daemon-bubble, .guide';
-
-export const MESH_BROADCAST_EVENT = "mesh:broadcast";
-export const MESH_BROADCAST_RESULT_EVENT = "mesh:broadcast-result";
-export const MESH_SCROLL_TO_SERVICE_EVENT = "mesh:scroll-to-service";
 
 const seedFromCommit = () => hashOf(BUILD.sha || "dev");
 

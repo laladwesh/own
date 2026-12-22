@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { agoText, loadStatus } from "../lib/status";
 import { siteDomain } from "../constants";
 import ExplainButton from "./ExplainButton";
+import { MESH_SCROLL_TO_SERVICE_EVENT } from "../fullstack/mesh";
 
 const POLL_MS = 60_000;
 const VENTS = 7;
@@ -73,6 +74,20 @@ const StatusRack = () => {
     const onVis = () => setTabVisible(document.visibilityState === "visible");
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+
+  // A service node clicked in the mesh background scrolls here and briefly highlights its row.
+  useEffect(() => {
+    const onScrollTo = (e) => {
+      const name = e.detail?.name;
+      const row = name && document.querySelector(`[data-service="${CSS.escape(name)}"]`);
+      if (!row) return;
+      row.scrollIntoView({ behavior: "smooth", block: "center" });
+      row.classList.add("rack-unit--highlight");
+      setTimeout(() => row.classList.remove("rack-unit--highlight"), 2000);
+    };
+    window.addEventListener(MESH_SCROLL_TO_SERVICE_EVENT, onScrollTo);
+    return () => window.removeEventListener(MESH_SCROLL_TO_SERVICE_EVENT, onScrollTo);
   }, []);
 
   // Fetch when the rack is on screen, then every 60s. Nothing runs while the tab is hidden.
@@ -152,6 +167,7 @@ const StatusRack = () => {
             <li
               key={s.name}
               className="rack-unit"
+              data-service={s.name}
               aria-label={`${s.name}: ${s.status}${s.latencyMs === null ? ", no answer" : `, ${s.latencyMs} milliseconds`}`}
             >
               <span className="rack-bezel" aria-hidden="true">

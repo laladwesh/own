@@ -9,6 +9,6 @@ export default {
   usage: "map",
   example: "map",
   run(args, ctx) {
-    return h(Lines, { lines: [h("span", null, "new background: generative Truchet tiles. try ", h(Run, { cmd: "bg", run: ctx.run }, "bg"), ".")] });
+    return h(Lines, { lines: [h("span", null, "new background: a living Voronoi mesh. try ", h(Run, { cmd: "bg", run: ctx.run }, "bg"), ".")] });
   },
 };

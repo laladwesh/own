@@ -19,6 +19,12 @@ export const hashOf = (s) => {
 
 export const siteCountFor = (width) => (width < 768 ? 22 : width < 1280 ? 35 : 70);
 
+// Event names: the bridge between the mesh canvas and the rest of the page (the `broadcast`
+// terminal command, the status rack's "scroll to and highlight this service" click action).
+export const MESH_BROADCAST_EVENT = "mesh:broadcast";
+export const MESH_BROADCAST_RESULT_EVENT = "mesh:broadcast-result";
+export const MESH_SCROLL_TO_SERVICE_EVENT = "mesh:scroll-to-service";
+
 // Rejection-sampled placement (a cheap Poisson-disc approximation): points are spread with a
 // minimum spacing worked out from the target density, so cells come out roughly even-sized.
 export const generateSites = (rand, width, height, count) => {
