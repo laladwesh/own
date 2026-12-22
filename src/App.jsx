@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { motion, MotionConfig } from "framer-motion";
 import styles from "./style";
@@ -11,6 +11,7 @@ import { GlossHost } from "./components/Gloss";
 import { Navbar, Footer } from "./components";
 import Home from "./pages/Home";
 import TruchetBackground from "./fullstack/TruchetBackground";
+import { checkOpaqueSurfaces } from "./lib/opacityCheck";
 // Pages other than the homepage load on demand, so the first visit downloads less.
 const IncidentsIndex = lazy(() => import("./pages/IncidentsIndex"));
 const IncidentPage = lazy(() => import("./pages/IncidentPage"));
@@ -23,6 +24,13 @@ const SummaryPage = lazy(() => import("./pages/SummaryPage"));
 
 const App = () => {
   const { pathname } = useLocation();
+
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const t = setTimeout(checkOpaqueSurfaces, 1200);
+    return () => clearTimeout(t);
+  }, [pathname]);
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="w-full">
