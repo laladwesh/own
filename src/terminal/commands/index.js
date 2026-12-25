@@ -24,6 +24,9 @@ import reseed from "./reseed.js";
 import broadcast from "./broadcast.js";
 import meshCmd from "./mesh.js";
 import traffic from "./traffic.js";
+import chaos from "./chaos.js";
+import gravity from "./gravity.js";
+import bsod from "./bsod.js";
 import resistor from "./resistor.js";
 import bin from "./bin.js";
 import hex from "./hex.js";
@@ -97,6 +100,7 @@ export const commands = [
   snake, typespeed, achievements,
   sudo, rm, date, daemonCmd, daemonsay, fortune, vim,
   kill, chmod, make, sleepCmd, attend, sl, gti, tty, follow,
+  chaos, gravity, bsod,
 ];
 
 export const byName = Object.fromEntries(commands.flatMap((c) => [c.name, ...(c.aliases ?? [])].map((n) => [n, c])));

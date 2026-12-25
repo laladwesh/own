@@ -758,6 +758,7 @@ const MeshBackground = () => {
       clearTimeout(scrollEndTimer);
       clearInterval(statusPoll);
       unsubPresence();
+      unsubChaos();
       cancelAnimationFrame(rafId);
       ro?.disconnect();
       window.removeEventListener("resize", onResize);

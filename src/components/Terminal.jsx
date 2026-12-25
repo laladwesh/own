@@ -929,7 +929,7 @@ const Terminal = forwardRef(function Terminal(
     </button>
   );
 
-  const paletteCommands = useMemo(() => visible(false).filter((c) => !c.secret && !c.hidden), []);
+  const paletteCommands = useMemo(() => visible(false).filter((c) => !c.secret && (!c.hidden || c.easter)), []);
   const closePalette = () => {
     setPalette(false);
     requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
