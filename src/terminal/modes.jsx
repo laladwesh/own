@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { aboutMe, projects } from "../constants";
 import { projectStatus } from "../lib/data";
 import { getKube, subscribeKube, kubeActions, kubeSetImageWithAchievement } from "../kube/store.js";
+import { ART as AG_ART } from "./Neofetch.jsx";
 
 // Full-screen modes that take over the terminal body: vim, htop, typespeed.
 // Each one listens on the window (capture phase) while it is mounted.
@@ -370,6 +371,170 @@ export const K9s = ({ onExit }) => {
       <div className="term-muted k9s-hint">
         \u2191\u2193/j k move \u00b7 Enter/d describe \u00b7 ctrl+k kill \u00b7 s scale \u00b7 r rollout restart \u00b7 :view \u00b7 / filter \u00b7 q/Esc quit
       </div>
+    </div>
+  );
+};
+
+// ───────────── npx (a mini in-browser preview of `npx laladwesh`) ─────────────
+// The real thing is an Ink app in cli/; this is a web-preview pass over the same data
+// (/portfolio.json), not a reimplementation of its screens.
+const NPX_MENU = ["Case studies", "Incidents", "About", "Contact"];
+
+const npxBoxWidth = (lines) => Math.max(8, ...lines.map((l) => l.length));
+
+export const Npx = ({ onExit }) => {
+  const [data, setData] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [screen, setScreen] = useState("home"); // home | caseStudies | incidents | about | contact
+  const [selected, setSelected] = useState(0);
+  const [detail, setDetail] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/portfolio.json")
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((d) => {
+        if (!cancelled) setData(d);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const list = screen === "caseStudies" ? data?.caseStudies ?? [] : screen === "incidents" ? data?.incidents ?? [] : [];
+
+  useKeys((e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const key = e.key;
+    if (key === "q" || key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      if (detail) {
+        setDetail(null);
+        return;
+      }
+      if (screen !== "home") {
+        setScreen("home");
+        setSelected(0);
+        return;
+      }
+      onExit(null);
+      return;
+    }
+    if (detail) {
+      if (key === "o") {
+        e.preventDefault();
+        window.open(detail.url, "_blank", "noopener,noreferrer");
+      }
+      return;
+    }
+    if (screen === "home") {
+      if (key === "ArrowDown" || key === "j") {
+        setSelected((i) => Math.min(NPX_MENU.length - 1, i + 1));
+        e.preventDefault();
+      } else if (key === "ArrowUp" || key === "k") {
+        setSelected((i) => Math.max(0, i - 1));
+        e.preventDefault();
+      } else if (key === "Enter") {
+        e.preventDefault();
+        const label = NPX_MENU[selected];
+        if (label === "Case studies") {
+          setScreen("caseStudies");
+          setSelected(0);
+        } else if (label === "Incidents") {
+          setScreen("incidents");
+          setSelected(0);
+        } else setScreen(label === "About" ? "about" : "contact");
+      }
+      return;
+    }
+    if (screen === "caseStudies" || screen === "incidents") {
+      if (key === "ArrowDown" || key === "j") {
+        setSelected((i) => Math.min(Math.max(list.length - 1, 0), i + 1));
+        e.preventDefault();
+      } else if (key === "ArrowUp" || key === "k") {
+        setSelected((i) => Math.max(0, i - 1));
+        e.preventDefault();
+      } else if (key === "Enter" && list[selected]) {
+        e.preventDefault();
+        setDetail(list[selected]);
+      }
+    }
+  });
+
+  const statusDot = failed ? "offline \u00b7 trying again won't help here" : data ? "live \u00b7 avinashgupta.in" : "loading\u2026";
+
+  return (
+    <div className="term-npx" aria-label="npx laladwesh, a web preview">
+      <div className="term-npx-head">
+        <pre className="term-npx-art" aria-hidden="true">
+          {AG_ART.join("\n")}
+        </pre>
+        <div className="term-npx-info">
+          <div className="term-strong">{data?.name ?? aboutMe.name}</div>
+          <div className="term-muted">{data?.roleLine ?? "\u2026"}</div>
+          <div className="term-muted">{data?.highlight ?? ""}</div>
+        </div>
+      </div>
+
+      {detail ? (
+        <div className="term-npx-detail">
+          <div className="term-strong">{detail.title}</div>
+          {"summary" in detail && <div>{detail.summary}</div>}
+          {"severity" in detail && detail.severity && <div className="term-muted">{detail.severity}</div>}
+          <div className="term-muted">{detail.url}</div>
+          <div className="term-muted">press o to open in your browser \u00b7 q/Esc back</div>
+        </div>
+      ) : screen === "home" ? (
+        <div className="term-npx-box">
+          <div className="term-muted">{"\u250c" + "\u2500".repeat(npxBoxWidth(NPX_MENU) + 4) + "\u2510"}</div>
+          {NPX_MENU.map((label, i) => (
+            <div key={label} className={`term-npx-row${i === selected ? " term-npx-row--sel" : ""}`}>
+              {"\u2502"} {i === selected ? "\u276f" : " "} {label.padEnd(npxBoxWidth(NPX_MENU))} {"\u2502"}
+            </div>
+          ))}
+          <div className="term-muted">{"\u2514" + "\u2500".repeat(npxBoxWidth(NPX_MENU) + 4) + "\u2518"}</div>
+        </div>
+      ) : screen === "about" ? (
+        <div className="term-npx-detail">
+          <div>{data?.now?.building}</div>
+          <div>{data?.now?.learning}</div>
+          <div className="term-muted">{data?.now?.updated}</div>
+        </div>
+      ) : screen === "contact" ? (
+        <div className="term-npx-detail">
+          {(data?.contact ?? []).map((c) => (
+            <div key={c.label}>
+              {c.label}: <span className="term-muted">{c.link}</span>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="term-npx-box">
+          {list.length ? (
+            list.map((item, i) => (
+              <div key={item.id ?? item.slug} className={`term-npx-row${i === selected ? " term-npx-row--sel" : ""}`}>
+                {i === selected ? "\u276f " : "  "}
+                {item.id ? `${item.id} ${item.severity ? `[${item.severity}] ` : ""}` : ""}
+                {item.title}
+              </div>
+            ))
+          ) : (
+            <div className="term-muted">{failed ? "couldn't load portfolio.json" : "loading\u2026"}</div>
+          )}
+        </div>
+      )}
+
+      <div className="term-muted term-npx-status">
+        web preview \u00b7 run it for real: npx laladwesh \u00b7 {statusDot}
+      </div>
+      <div className="term-muted term-npx-hint">\u2191\u2193/j k move \u00b7 Enter open \u00b7 q/Esc back</div>
     </div>
   );
 };

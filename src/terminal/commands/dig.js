@@ -5,7 +5,7 @@ import { siteDomain } from "../../constants/index.js";
 const RECORDS = [
   "Avinash Gupta \u00b7 DevOps Platform Engineer (2027) \u00b7 IIT Guwahati",
   "contact: guptaavinash302@gmail.com \u00b7 github.com/laladwesh",
-  `try: curl ${siteDomain}/cli.txt \u00b7 npx laladwesh`,
+  `try: curl -L ${siteDomain}/cli.txt \u00b7 npx laladwesh`,
 ];
 
 export default {

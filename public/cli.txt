@@ -1,0 +1,37 @@
+[33m[1m   █████╗  ██████╗ [0m
+[33m[1m  ██╔══██╗██╔════╝ [0m
+[33m[1m  ███████║██║  ███╗[0m
+[33m[1m  ██╔══██║██║   ██║[0m
+[33m[1m  ██║  ██║╚██████╔╝[0m
+[33m[1m  ╚═╝  ╚═╝ ╚═════╝ [0m
+
+[1m[37mAvinash Gupta[0m
+[90mLead Student Coordinator @ CCD IIT Guwahati · ECE '27[0m
+[90m819 placed in phase 1 · 54,605 OA checks · 8 incidents survived[0m
+
+[1m[33mnext[0m[36m:[0m DevOps Platform Engineer @ Houlihan Lokey (2027)
+
+[1m[33mcase studies[0m
+  [37mPlacement season 2026: digital walk-ins and a gated interview floor[0m
+  [90m[36mhttps://avinashgupta.in/projects/placement-season-2026[0m
+  [37mOA Check: checking hundreds of laptops before every online assessment[0m
+  [90m[36mhttps://avinashgupta.in/projects/oa-check[0m
+  [37mThe Intern Portal: running an institute's internship season in one system[0m
+  [90m[36mhttps://avinashgupta.in/projects/intern-portal[0m
+
+[1m[33mincidents[0m
+  [36mINC-001[0m [31m[SEV-1][0m I deleted my own home directory on a production server
+  [90m[36mhttps://avinashgupta.in/incidents/INC-001[0m
+  [36mINC-007[0m [31m[SEV-1][0m Hundreds of offers, a webhook with no retry, and two portals…[0m
+  [90m[36mhttps://avinashgupta.in/incidents/INC-007[0m
+  [36mINC-002[0m [33m[SEV-2][0m One online assessment, three roles, one portal that couldn't…[0m
+  [90m[36mhttps://avinashgupta.in/incidents/INC-002[0m
+
+[1m[33mcontact[0m
+  Email (Gmail): [90m[36mmailto:guptaavinash302@gmail.com[0m
+  GitHub: [90m[36mhttps://github.com/laladwesh[0m
+  LinkedIn: [90m[36mhttps://www.linkedin.com/in/avinash-gupta-58171828a/[0m
+
+[90mtry: npx laladwesh[0m
+[90mor:  curl -L avinashgupta.in/cli.txt   (Windows: curl.exe -L ...)[0m
+

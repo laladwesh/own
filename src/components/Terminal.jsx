@@ -8,7 +8,7 @@ import { pathString } from "../terminal/fs.js";
 import { Ext, Lines, Run, Snake } from "../terminal/ui.jsx";
 import { Typewriter } from "../terminal/Typewriter.jsx";
 import { createSession, promptOf, step as replayStep, suggestions as replaySuggestions } from "../terminal/replay.js";
-import { Htop, K9s, TypeSpeed, Vim } from "../terminal/modes.jsx";
+import { Htop, K9s, Npx, TypeSpeed, Vim } from "../terminal/modes.jsx";
 import { discover as discoverId, coreFound, isDiscoverable, total as discoverTotal } from "../terminal/discovery.js";
 import { GROUPS } from "../terminal/groups.js";
 import { countLines } from "../terminal/text.js";
@@ -572,6 +572,8 @@ const Terminal = forwardRef(function Terminal(
           });
           discover("typespeed");
         }
+      } else if (name === "npx") {
+        push({ prompt, cmd: "npx", node: "run it for real in your own terminal \u2192 curl -L avinashgupta.in/cli.txt \u00b7 npx laladwesh" });
       } else push({ prompt, cmd: name, node: null });
       flushToasts();
       requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
@@ -1078,6 +1080,7 @@ const Terminal = forwardRef(function Terminal(
           {done && mode === "vim" && <Vim onExit={(msg) => exitMode("vim", msg)} />}
           {done && mode === "htop" && <Htop onExit={() => exitMode("htop")} />}
           {done && mode === "k9s" && <K9s onExit={() => exitMode("k9s")} />}
+          {done && mode === "npx" && <Npx onExit={() => exitMode("npx")} />}
           {done && mode === "typespeed" && <TypeSpeed onExit={(r) => exitMode("typespeed", r)} />}
 
           {done && !mode && (

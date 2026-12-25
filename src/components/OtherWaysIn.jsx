@@ -4,7 +4,7 @@ import PencilNote from "./PencilNote";
 
 // "Other ways in": the site from any terminal, no browser needed. See public/cli.txt,
 // public/portfolio.json, cli/ (the npx package) and the DNS TXT records.
-const COMMANDS = ["curl avinashgupta.in/cli.txt", "npx laladwesh", "dig TXT avinashgupta.in +short"];
+const COMMANDS = ["curl -L avinashgupta.in/cli.txt", "npx laladwesh", "dig TXT avinashgupta.in +short"];
 
 const CopyLine = ({ cmd }) => {
   const [status, setStatus] = useState("");
@@ -34,6 +34,7 @@ const OtherWaysIn = () => (
     {COMMANDS.map((cmd) => (
       <CopyLine key={cmd} cmd={cmd} />
     ))}
+    <p className="other-ways-hint describe-cmd">Windows PowerShell: use curl.exe -L avinashgupta.in/cli.txt</p>
     <PencilNote id="otherWaysIn" />
   </div>
 );

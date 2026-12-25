@@ -1,6 +1,6 @@
 {
   "site": "https://avinashgupta.in",
-  "generatedAt": "2026-12-25T17:58:02.612Z",
+  "generatedAt": "2026-12-25T18:12:40.110Z",
   "name": "Avinash Gupta",
   "role": "Software Dev @ CCD, IITG | Full-Stack & AI Engineer | ECE'27 | Open Source",
   "roleLine": "Lead Student Coordinator @ CCD IIT Guwahati · ECE '27",
@@ -103,6 +103,48 @@
       "url": "https://avinashgupta.in/incidents/INC-003"
     }
   ],
+  "featured": {
+    "caseStudies": [
+      {
+        "slug": "placement-season-2026",
+        "title": "Placement season 2026: digital walk-ins and a gated interview floor",
+        "summary": "Phase 1 of this year's season: walk-ins moved off paper, interview areas gated by live eligibility, and the backend scaled to carry both.",
+        "url": "https://avinashgupta.in/projects/placement-season-2026"
+      },
+      {
+        "slug": "oa-check",
+        "title": "OA Check: checking hundreds of laptops before every online assessment",
+        "summary": "How a one-line script grew into a placement-portal feature that tracks 600+ apps and clears students' laptops before every OA.",
+        "url": "https://avinashgupta.in/projects/oa-check"
+      },
+      {
+        "slug": "intern-portal",
+        "title": "The Intern Portal: running an institute's internship season in one system",
+        "summary": "The portal that runs internship recruitment at IIT Guwahati: six roles, SSO, CV verification, OA logistics and offers, built and shipped with CI/CD.",
+        "url": "https://avinashgupta.in/projects/intern-portal"
+      }
+    ],
+    "incidents": [
+      {
+        "id": "INC-001",
+        "severity": "SEV-1",
+        "title": "I deleted my own home directory on a production server",
+        "url": "https://avinashgupta.in/incidents/INC-001"
+      },
+      {
+        "id": "INC-007",
+        "severity": "SEV-1",
+        "title": "Hundreds of offers, a webhook with no retry, and two portals that stopped agreeing",
+        "url": "https://avinashgupta.in/incidents/INC-007"
+      },
+      {
+        "id": "INC-002",
+        "severity": "SEV-2",
+        "title": "One online assessment, three roles, one portal that couldn't model it",
+        "url": "https://avinashgupta.in/incidents/INC-002"
+      }
+    ]
+  },
   "notes": [
     {
       "slug": "building-my-own-mini-vercel",

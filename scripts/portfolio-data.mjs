@@ -29,6 +29,40 @@ const CONTACT = [
 const PROGRAM = "ECE '27";
 const fmtNum = (n) => n.toLocaleString("en-US");
 
+// Same publish order as src/lib/caseStudies.js's ORDER — kept in sync by hand since that file
+// can't be imported here (it pulls in the Vite-only virtual:case-studies module).
+const CASE_STUDY_ORDER = ["placement-season-2026", "oa-check", "intern-portal", "dday-live-portal", "status-monitor"];
+const rank = (slug) => (CASE_STUDY_ORDER.includes(slug) ? CASE_STUDY_ORDER.indexOf(slug) : CASE_STUDY_ORDER.length);
+
+const FEATURED_CASE_STUDY_SLUGS = ["placement-season-2026", "oa-check", "intern-portal"];
+const FEATURED_INCIDENT_IDS = ["INC-001", "INC-007", "INC-002"];
+
+// Picks items by exact key first (in the order given), then fills any remaining slots from the
+// rest of the list in publish order — so a missing slug/id degrades to "newest published" instead
+// of shrinking the featured list.
+const pickFeatured = (list, wantedKeys, keyOf, orderOf) => {
+  const byKey = new Map(list.map((item) => [keyOf(item), item]));
+  const ranked = [...list].sort((a, b) => orderOf(a) - orderOf(b));
+  const chosen = [];
+  const used = new Set();
+  for (const key of wantedKeys) {
+    const item = byKey.get(key);
+    if (item && !used.has(key)) {
+      chosen.push(item);
+      used.add(key);
+    }
+  }
+  for (const item of ranked) {
+    if (chosen.length >= wantedKeys.length) break;
+    const key = keyOf(item);
+    if (!used.has(key)) {
+      chosen.push(item);
+      used.add(key);
+    }
+  }
+  return chosen.slice(0, wantedKeys.length);
+};
+
 export const buildPortfolioData = () => {
   const caseStudies = loadCaseStudies()
     .map((c) => ({ slug: c.slug, title: c.title, summary: c.summary, url: `${SITE}/projects/${c.slug}` }));
@@ -51,6 +85,11 @@ export const buildPortfolioData = () => {
   const roleLine = `${workTitle} @ ${workOrg ?? now.working} \u00b7 ${PROGRAM}`;
   const highlight = `${fmtNum(placements.latest.placed)} placed in phase 1 \u00b7 ${fmtNum(oaCheckStats.total)} OA checks \u00b7 ${incidents.length} incidents survived`;
 
+  const featured = {
+    caseStudies: pickFeatured(caseStudies, FEATURED_CASE_STUDY_SLUGS, (c) => c.slug, (c) => rank(c.slug)),
+    incidents: pickFeatured(incidentList, FEATURED_INCIDENT_IDS, (i) => i.id, (i) => incidentList.indexOf(i)),
+  };
+
   return {
     site: SITE,
     generatedAt: new Date().toISOString(),
@@ -62,6 +101,7 @@ export const buildPortfolioData = () => {
     next: { company: next.company, team: next.team, role: next.role, location: next.location, joining: next.joining, status: next.status, website: next.website ?? null },
     caseStudies,
     incidents: incidentList,
+    featured,
     notes,
     contact,
     placements: { latest: placements.latest, asOf: placements.report.asOf },

@@ -293,6 +293,49 @@
   margin-top: 2px;
 }
 
+/* npx laladwesh: web preview, same device colours as k9s-sim */
+.term-npx {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.term-npx-head {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.term-npx-art {
+  margin: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.term-npx-box,
+.term-npx-detail {
+  margin: 6px 0;
+}
+
+.term-npx-row {
+  white-space: pre;
+}
+
+.term-npx-row--sel {
+  background: rgba(232, 163, 61, 0.22);
+  color: var(--accent);
+}
+
+.term-npx-detail {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+}
+
+.term-npx-status,
+.term-npx-hint {
+  margin-top: 8px;
+}
+
 .term-type-line {
   margin: 8px 0;
   font-size: 18px;
