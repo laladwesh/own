@@ -2,6 +2,7 @@
 // any real service — it only picks a real service NAME to display and makes up the rest.
 // Same non-React, pub/sub shape as src/presence/store.js.
 import { loadStatus } from "../lib/status";
+import { getKube, kubeActions } from "../kube/store";
 
 const RATE_KEY = "chaos-last-run";
 const FALLBACK_SERVICES = ["github-api", "leetcode-api", "status-api", "presence-api"];
@@ -59,6 +60,12 @@ export const triggerChaos = () => {
   }
   const startedAt = Date.now();
   patch({ phase: "running", serviceName: null, startedAt, resolvedAt: null, timeline: [], mttr: null });
+
+  // kube-sim tie-in: the chaos button also roughs up the simulated cluster — it heals itself,
+  // same as the "real" incident above does.
+  kubeActions.killRandomPods(2 + Math.round(Math.random()));
+  const readyNode = getKube().nodes.find((n) => n.status === "Ready");
+  if (readyNode) kubeActions.failNode(readyNode.name, 10_000);
 
   pickServiceName().then((name) => {
     if (state.startedAt !== startedAt) return; // superseded

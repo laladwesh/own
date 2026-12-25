@@ -8,7 +8,7 @@ import { pathString } from "../terminal/fs.js";
 import { Ext, Lines, Run, Snake } from "../terminal/ui.jsx";
 import { Typewriter } from "../terminal/Typewriter.jsx";
 import { createSession, promptOf, step as replayStep, suggestions as replaySuggestions } from "../terminal/replay.js";
-import { Htop, TypeSpeed, Vim } from "../terminal/modes.jsx";
+import { Htop, K9s, TypeSpeed, Vim } from "../terminal/modes.jsx";
 import { discover as discoverId, coreFound, isDiscoverable, total as discoverTotal } from "../terminal/discovery.js";
 import { GROUPS } from "../terminal/groups.js";
 import { countLines } from "../terminal/text.js";
@@ -1077,6 +1077,7 @@ const Terminal = forwardRef(function Terminal(
           {done && mode === "snake" && <Snake onExit={(score) => exitMode("snake", score)} />}
           {done && mode === "vim" && <Vim onExit={(msg) => exitMode("vim", msg)} />}
           {done && mode === "htop" && <Htop onExit={() => exitMode("htop")} />}
+          {done && mode === "k9s" && <K9s onExit={() => exitMode("k9s")} />}
           {done && mode === "typespeed" && <TypeSpeed onExit={(r) => exitMode("typespeed", r)} />}
 
           {done && !mode && (

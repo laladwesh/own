@@ -5,6 +5,8 @@ import { loadStatus } from "../lib/status";
 import { getPresence, subscribePresence } from "../presence/store";
 import { getChaos, subscribeChaos } from "../chaos/chaosStore";
 import { currentFestival } from "../festival/festivalStore";
+import { drawKubeOverlay, hitTestPod } from "../kube/meshIntegration";
+import { addActivityLoad } from "../kube/store";
 import { setTraffic } from "./trafficStore";
 import {
   mulberry32,
@@ -550,6 +552,10 @@ const MeshBackground = () => {
       }
       ctx.globalAlpha = 1;
 
+      // kube-sim: a Kubernetes control loop I wrote in JavaScript, living in the first 5 cells —
+      // never a real cluster. See src/kube/.
+      drawKubeOverlay(ctx, voronoi, points, now, reduced() || touch);
+
       setTraffic({ inFlight: packets.length, sentThisVisit, nodes: n });
     };
 
@@ -653,6 +659,7 @@ const MeshBackground = () => {
     let scrollEndTimer = null;
     const onScroll = () => {
       ensureLoop();
+      addActivityLoad(3);
       clearTimeout(scrollEndTimer);
       scrollEndTimer = setTimeout(measureContentRects, 200);
     };
@@ -676,8 +683,12 @@ const MeshBackground = () => {
         el.style.display = "none";
         return;
       }
-      const ms = hit.service.latencyMs === null ? "no answer" : `${hit.service.latencyMs} ms`;
-      el.textContent = `${hit.service.name} · ${hit.service.status} · ${ms}`;
+      if (hit.pod) {
+        el.textContent = `${hit.pod.name} \u00b7 ${hit.pod.phase} \u00b7 ${hit.pod.node ?? "unscheduled"}`;
+      } else {
+        const ms = hit.service.latencyMs === null ? "no answer" : `${hit.service.latencyMs} ms`;
+        el.textContent = `${hit.service.name} \u00b7 ${hit.service.status} \u00b7 ${ms}`;
+      }
       el.style.left = `${hit.x + 10}px`;
       el.style.top = `${hit.y - 24}px`;
       el.style.display = "block";
@@ -697,7 +708,7 @@ const MeshBackground = () => {
       cursor.x = e.clientX;
       cursor.y = e.clientY;
       cursor.active = true;
-      showTooltip(hoveredServiceAt(e.clientX, e.clientY));
+      showTooltip(hoveredServiceAt(e.clientX, e.clientY) ?? hitTestPod(e.clientX, e.clientY));
 
       if (delaunay) {
         const ci = cursorIndex();
@@ -731,6 +742,7 @@ const MeshBackground = () => {
     const onClick = (e) => {
       const worldY = e.clientY + window.scrollY;
       if (isOverContent(e.clientX, worldY)) return;
+      addActivityLoad(8);
       const now = performance.now();
       if (now - lastClickTs < BROADCAST_GAP_MS) return;
       lastClickTs = now;

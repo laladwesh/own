@@ -54,6 +54,9 @@ export const BONUS = [
   { id: "follow", label: "followed the daemon home" },
   { id: "scheduled", label: "saw the scheduled deploy" },
   { id: "chaos", label: "broke prod (on purpose)" },
+  { id: "kube-heal", label: "self-healing works" },
+  { id: "kube-rollout", label: "rolled out v2" },
+  { id: "kube-drain", label: "drained a node" },
 ];
 
 const found = new Set();

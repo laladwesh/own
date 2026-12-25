@@ -120,6 +120,7 @@ export const pageExplain = (path) => {
 // Margin notes (pencil, human tuning only): twelve words or fewer, about the block beside them.
 export const notes = {
   otherWaysIn: "developers can also visit this site from their own terminal. these are the commands.",
+  kubeSim: "these squares are pretend copies of my apps. if one dies, the system replaces it on its own. that's what my new job is about.",
   terminal: "type here, or click a suggestion below",
   about: "just my details, set out as a list",
   pipeline: "each column is a place, each box a role",

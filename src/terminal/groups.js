@@ -3,6 +3,7 @@ export const GROUPS = [
   ["navigate", "navigate"],
   ["me", "me"],
   ["devops", "devops"],
+  ["kube", "kube-sim"],
   ["ece", "ECE tools"],
   ["fun", "fun"],
   ["games", "games"],

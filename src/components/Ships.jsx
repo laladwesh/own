@@ -99,6 +99,7 @@ const Ships = () => {
         <AtHome text={atHome.status} />
         <PencilNote id="status" side />
         <StatusRack />
+        <PencilNote id="kubeSim" side />
         <ChaosButton />
       </div>
       <div className="follow-wrap">

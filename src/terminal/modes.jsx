@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { aboutMe, projects } from "../constants";
 import { projectStatus } from "../lib/data";
+import { getKube, subscribeKube, kubeActions, kubeSetImageWithAchievement } from "../kube/store.js";
 
 // Full-screen modes that take over the terminal body: vim, htop, typespeed.
 // Each one listens on the window (capture phase) while it is mounted.
@@ -120,6 +121,255 @@ export const Htop = ({ onExit }) => {
         </div>
       ))}
       <div className="term-muted">simulated numbers  /  q to quit</div>
+    </div>
+  );
+};
+
+// ───────────── k9s (kube-sim's own TUI) ─────────────
+// Original layout, not a copy of the real k9s: a header, a live table, a command bar. Everything
+// shown is kube-sim — a Kubernetes control loop written in JavaScript, never a real cluster.
+const K9S_VIEWS = ["pods", "nodes", "deploy", "events"];
+const STATUS_CLASS = {
+  Running: "k9s-up", Ready: "k9s-up",
+  Pending: "k9s-warn", ContainerCreating: "k9s-warn", NotReady: "k9s-down", SchedulingDisabled: "k9s-warn",
+  CrashLoopBackOff: "k9s-down", Terminating: "k9s-warn",
+};
+
+export const K9s = ({ onExit }) => {
+  const [, setTick] = useState(0);
+  const [view, setView] = useState("pods");
+  const [selected, setSelected] = useState(0);
+  const [detail, setDetail] = useState(null);
+  const [filter, setFilter] = useState("");
+  const [filtering, setFiltering] = useState(false);
+  const [prompt, setPrompt] = useState(null); // { kind: "scale", value }
+  const [cmd, setCmd] = useState("");
+  const [msg, setMsg] = useState("k9s-sim \u00b7 : to switch view, / to filter, q to quit");
+
+  useEffect(() => {
+    const unsub = subscribeKube(() => setTick((t) => t + 1));
+    return unsub;
+  }, [subscribeKube]);
+
+  const kube = getKube();
+  const rows = useMemo(() => {
+    if (view === "pods") return kube.pods;
+    if (view === "nodes") return kube.nodes;
+    if (view === "deploy") return kube.deployments;
+    return kube.events.slice(-100).reverse();
+  }, [view, kube]);
+  const filtered = filter ? rows.filter((r) => JSON.stringify(r).toLowerCase().includes(filter.toLowerCase())) : rows;
+  const row = filtered[selected];
+
+  const describeRow = () => {
+    if (!row) return;
+    if (view === "pods") setDetail({ kind: "pod", name: row.name });
+    else if (view === "nodes") setDetail({ kind: "node", name: row.name });
+    else setDetail(null);
+  };
+
+  useKeys((e) => {
+    if (prompt) {
+      if (e.key === "Escape") {
+        setPrompt(null);
+        e.preventDefault();
+        return;
+      }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (prompt.kind === "scale" && row) {
+          const n = Number(prompt.value);
+          if (Number.isFinite(n)) {
+            const target = view === "pods" ? row.deployment : row.name;
+            const r = kubeActions.scale(target, n);
+            setMsg(r.message);
+          }
+        }
+        setPrompt(null);
+        return;
+      }
+      if (e.key === "Backspace") {
+        setPrompt((p) => ({ ...p, value: p.value.slice(0, -1) }));
+        e.preventDefault();
+        return;
+      }
+      if (e.key.length === 1) {
+        setPrompt((p) => ({ ...p, value: p.value + e.key }));
+        e.preventDefault();
+      }
+      return;
+    }
+    if (filtering) {
+      if (e.key === "Escape" || e.key === "Enter") {
+        setFiltering(false);
+        e.preventDefault();
+        return;
+      }
+      if (e.key === "Backspace") {
+        setFilter((f) => f.slice(0, -1));
+        e.preventDefault();
+        return;
+      }
+      if (e.key.length === 1) {
+        setFilter((f) => f + e.key);
+        e.preventDefault();
+      }
+      return;
+    }
+    if (cmd !== "") {
+      if (e.key === "Escape") {
+        setCmd("");
+        e.preventDefault();
+        return;
+      }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const target = cmd.replace(/^:/, "");
+        if (K9S_VIEWS.includes(target)) {
+          setView(target);
+          setSelected(0);
+          setDetail(null);
+        } else setMsg(`unknown view "${target}"`);
+        setCmd("");
+        return;
+      }
+      if (e.key === "Backspace") {
+        setCmd((c) => c.slice(0, -1));
+        e.preventDefault();
+        return;
+      }
+      if (e.key.length === 1) {
+        setCmd((c) => c + e.key);
+        e.preventDefault();
+      }
+      return;
+    }
+
+    if (e.key === "q" || e.key === "Escape" || (e.ctrlKey && e.key === "c")) {
+      e.preventDefault();
+      e.stopPropagation();
+      onExit(null);
+      return;
+    }
+    if (e.key === ":") {
+      setCmd(":");
+      e.preventDefault();
+      return;
+    }
+    if (e.key === "/") {
+      setFiltering(true);
+      setFilter("");
+      e.preventDefault();
+      return;
+    }
+    if (e.key === "ArrowDown" || e.key === "j") {
+      setSelected((i) => Math.min(filtered.length - 1, i + 1));
+      e.preventDefault();
+      return;
+    }
+    if (e.key === "ArrowUp" || e.key === "k") {
+      setSelected((i) => Math.max(0, i - 1));
+      e.preventDefault();
+      return;
+    }
+    if (e.key === "Enter" || e.key === "d") {
+      describeRow();
+      e.preventDefault();
+      return;
+    }
+    if (e.ctrlKey && e.key === "k" && view === "pods" && row) {
+      const r = kubeActions.deletePod(row.name);
+      setMsg(r.message ?? `pod "${row.name}" killed`);
+      e.preventDefault();
+      return;
+    }
+    if (e.key === "s" && row) {
+      setPrompt({ kind: "scale", value: "" });
+      e.preventDefault();
+      return;
+    }
+    if (e.key === "r" && row) {
+      const name = view === "pods" ? row.deployment : row.name;
+      const result = kubeSetImageWithAchievement(name, "v2");
+      setMsg(result.message ?? `deployment "${name}" rolled out`);
+      e.preventDefault();
+    }
+  });
+
+  const columns =
+    view === "pods"
+      ? [["NAME", (r) => r.name, 34], ["STATUS", (r) => r.phase, 20], ["RESTARTS", (r) => r.restarts, 10], ["NODE", (r) => r.node ?? "<none>", 10]]
+      : view === "nodes"
+      ? [["NAME", (r) => r.name, 14], ["STATUS", (r) => r.status, 20]]
+      : view === "deploy"
+      ? [["NAME", (r) => r.name, 20], ["DESIRED", (r) => r.desired, 10], ["IMAGE", (r) => r.image, 0]]
+      : [["TYPE", (r) => r.type, 8], ["REASON", (r) => r.reason, 20], ["OBJECT", (r) => r.object, 26], ["MESSAGE", (r) => r.message, 0]];
+
+  return (
+    <div className="k9s">
+      <div className="k9s-header">
+        kube-sim \u00b7 {kube.nodes.length} nodes \u00b7 {kube.pods.length} pods \u00b7 view: {view}
+      </div>
+      <div className="k9s-table">
+        <div className="k9s-row k9s-row--head">
+          {columns.map(([label, , w]) => (
+            <span key={label} style={{ minWidth: w ? `${w}ch` : undefined, flex: w ? undefined : 1 }}>
+              {label}
+            </span>
+          ))}
+        </div>
+        {filtered.map((r, i) => {
+          const statusVal = view === "pods" ? r.phase : view === "nodes" ? r.status : null;
+          return (
+            <div key={r.name ?? r.id ?? i} className={`k9s-row${i === selected ? " k9s-row--sel" : ""}`}>
+              {columns.map(([label, get, w]) => (
+                <span key={label} className={label === "STATUS" ? STATUS_CLASS[statusVal] : undefined} style={{ minWidth: w ? `${w}ch` : undefined, flex: w ? undefined : 1 }}>
+                  {String(get(r))}
+                </span>
+              ))}
+            </div>
+          );
+        })}
+        {!filtered.length && <div className="term-muted">no rows</div>}
+      </div>
+      {detail && (
+        <div className="k9s-detail">
+          {detail.kind === "pod" &&
+            (() => {
+              const p = kube.pods.find((x) => x.name === detail.name);
+              return p ? (
+                <>
+                  <div>name: {p.name}</div>
+                  <div>node: {p.node ?? "<none>"}</div>
+                  <div>status: {p.phase}</div>
+                  <div>restarts: {p.restarts}</div>
+                  <div>image: {p.image}</div>
+                </>
+              ) : (
+                <div className="term-muted">(gone)</div>
+              );
+            })()}
+          {detail.kind === "node" &&
+            (() => {
+              const n = kube.nodes.find((x) => x.name === detail.name);
+              return n ? (
+                <>
+                  <div>name: {n.name}</div>
+                  <div>status: {n.status}</div>
+                  <div>capacity: {n.cpuCapacity}m / {n.memCapacity}Mi</div>
+                </>
+              ) : (
+                <div className="term-muted">(gone)</div>
+              );
+            })()}
+        </div>
+      )}
+      <div className="k9s-cmdbar">
+        {prompt ? `scale to: ${prompt.value}_` : filtering ? `/${filter}_` : cmd ? `${cmd}_` : msg}
+      </div>
+      <div className="term-muted k9s-hint">
+        \u2191\u2193/j k move \u00b7 Enter/d describe \u00b7 ctrl+k kill \u00b7 s scale \u00b7 r rollout restart \u00b7 :view \u00b7 / filter \u00b7 q/Esc quit
+      </div>
     </div>
   );
 };

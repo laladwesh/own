@@ -4,6 +4,7 @@ import { siteDomain } from "../constants";
 import ExplainButton from "./ExplainButton";
 import { MESH_SCROLL_TO_SERVICE_EVENT } from "../fullstack/mesh";
 import { getChaos, subscribeChaos } from "../chaos/chaosStore";
+import { getKube, subscribeKube } from "../kube/store";
 
 const POLL_MS = 60_000;
 const VENTS = 7;
@@ -60,6 +61,7 @@ const StatusRack = () => {
   const [tabVisible, setTabVisible] = useState(() => document.visibilityState === "visible");
   const [now, setNow] = useState(() => Date.now());
   const chaos = useSyncExternalStore(subscribeChaos, getChaos);
+  const kube = useSyncExternalStore(subscribeKube, getKube);
 
   useEffect(() => {
     const el = ref.current;
@@ -189,6 +191,26 @@ const StatusRack = () => {
               </li>
             );
           })}
+          {(() => {
+            const desired = kube.deployments.reduce((a, d) => a + d.desired, 0);
+            const running = kube.pods.filter((p) => p.phase === "Running").length;
+            const kubeStatus = running >= desired ? "up" : running > 0 ? "degraded" : "down";
+            return (
+              <li className="rack-unit" aria-label={`KUBE-SIM: ${running} of ${desired} pods running`}>
+                <span className="rack-bezel" aria-hidden="true">
+                  <span className={`rack-led rack-led--${LED[kubeStatus]}`} />
+                </span>
+                <span className="rack-name" aria-hidden="true">
+                  KUBE-SIM
+                </span>
+                <Vents />
+                <span className="rack-beat" aria-hidden="true" />
+                <span className={`rack-readout rack-readout--${kubeStatus}`} aria-hidden="true">
+                  <span>{running}/{desired} pods</span>
+                </span>
+              </li>
+            );
+          })()}
         </ul>
       </div>
     </div>

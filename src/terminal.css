@@ -230,6 +230,69 @@
   background: var(--accent);
 }
 
+/* k9s-sim: original layout, same device colours as the rest of the terminal */
+.k9s {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.k9s-header {
+  margin-bottom: 6px;
+  padding: 2px 6px;
+  color: var(--bg);
+  background: var(--accent);
+}
+
+.k9s-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.k9s-row {
+  display: flex;
+  gap: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.k9s-row--head {
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.k9s-row--sel {
+  background: rgba(232, 163, 61, 0.22);
+}
+
+.k9s-up {
+  color: #5fb49c;
+}
+
+.k9s-warn {
+  color: #e8a33d;
+}
+
+.k9s-down {
+  color: #e5534b;
+}
+
+.k9s-detail {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+}
+
+.k9s-cmdbar {
+  margin-top: 8px;
+  min-height: 20px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.k9s-hint {
+  margin-top: 2px;
+}
+
 .term-type-line {
   margin: 8px 0;
   font-size: 18px;

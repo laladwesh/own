@@ -22,6 +22,7 @@ const CHECKLIST = [
   { done: true, text: "Datastores: MongoDB (production), Redis, Azure Blob Storage" },
   { done: true, text: "Linux servers, Nginx, Docker, PM2 in production" },
   { done: true, text: "Incident response: real postmortems", href: "/incidents" },
+  { done: true, text: "Wrote a Kubernetes control loop simulator (scheduler, reconciler, rolling updates) \u2192 try `k9s`" },
   { done: false, text: "Kubernetes at production scale (learning)", href: learningLink },
   { done: false, text: "OpenTelemetry, SLOs and error budgets (learning)" },
 ];
