@@ -103,18 +103,17 @@ const placeBeside = (r, bw, bh) => {
   return { x: sx + clamp(r.left, EDGE, vw - bw - EDGE), y: sy + r.bottom + 8 };
 };
 
-// The dial that is on screen: the big one beside the terminal, or the compact one under it.
-const dialEl = () => [...document.querySelectorAll(".tune-dial")].find((el) => el.getBoundingClientRect().width > 0) ?? null;
+// The "View as" switch in the navbar.
+const dialEl = () => document.querySelector(".view-switch") ?? null;
 
-// Above the big dial, below the compact one: either way clear of the terminal's input line.
+// Just below the navbar switch.
 const placeDial = (el, bw, bh) => {
   const vw = window.innerWidth;
   const sx = window.scrollX;
   const sy = window.scrollY;
   const r = el.getBoundingClientRect();
   const x = sx + clamp(r.left, EDGE, vw - bw - EDGE);
-  if (el.classList.contains("tune-dial--compact")) return { x, y: sy + r.bottom + 8 };
-  return { x, y: sy + Math.max(EDGE, r.top - 8 - bh) };
+  return { x, y: sy + r.bottom + 8 };
 };
 
 // A tour stop: a big thing (the terminal) gets the bubble beside it, a heading gets it to the right
@@ -197,9 +196,9 @@ const Guide = () => {
   let meta = "";
   let buttons = [];
   if (g.kind === "offer") {
-    text = "Can't read YAML? Turn this.";
+    text = "Not a coder? Switch to Everyone \u2192";
     buttons = [
-      ["Turn it for me", () => (setTune("human"), guide.openTourOffer())],
+      ["Switch for me", () => (setTune("human"), guide.openTourOffer())],
       ["I'm an engineer", () => (setFlag("sessionStorage", DECLINED_KEY), close())],
     ];
   } else if (g.kind === "tourOffer") {

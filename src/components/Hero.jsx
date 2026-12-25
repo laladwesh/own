@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue } from "framer-motion";
 import Terminal from "./Terminal";
 import HeroNav from "./HeroNav";
-import TuneDial from "./TuneDial";
 import PencilNote from "./PencilNote";
 import AtHome from "./AtHome";
 import { atHome } from "../constants/explain";
@@ -191,10 +190,6 @@ const Hero = () => {
       ref={heroRef}
       className="term-hero sm:px-16 px-4 flex flex-col items-center justify-center"
     >
-      <div className="tune-slot tune-slot--side">
-        <TuneDial />
-      </div>
-
       <div className="term-col w-full">
         <PencilNote id="terminal" hero />
         {win === "closed" && (
@@ -238,9 +233,6 @@ const Hero = () => {
             </>
           )}
         </motion.div>
-        <div className="tune-slot tune-slot--under">
-          <TuneDial compact />
-        </div>
         {!hidden && !maximized && <HeroNav />}
         <AtHome text={atHome.terminal} />
       </div>

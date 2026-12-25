@@ -14,6 +14,7 @@ import MeshBackground from "./fullstack/MeshBackground";
 import { checkOpaqueSurfaces } from "./lib/opacityCheck";
 import AlertStrip from "./chaos/AlertStrip";
 import IncidentCard from "./chaos/IncidentCard";
+import FestivalEffects from "./festival/FestivalEffects";
 // Pages other than the homepage load on demand, so the first visit downloads less.
 const IncidentsIndex = lazy(() => import("./pages/IncidentsIndex"));
 const IncidentPage = lazy(() => import("./pages/IncidentPage"));
@@ -37,6 +38,7 @@ const App = () => {
     <MotionConfig reducedMotion="user">
       <div className="w-full">
         <MeshBackground />
+        <FestivalEffects />
         <AlertStrip />
         <IncidentCard />
         <a href={pathname === "/" ? "#home" : "#content"} className="skip-link">Skip to content</a>

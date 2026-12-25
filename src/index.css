@@ -1258,3 +1258,54 @@ input:focus-visible {
   margin: 0 0 4px;
   font-size: 13px;
 }
+
+/* ───────── festival mode ───────── */
+.festival-fx {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  display: block;
+}
+
+.festival-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  font-family: var(--mono, "JetBrains Mono", monospace);
+  font-size: 11px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.festival-flag-strip {
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #ff9933 0 33.3%, #ffffff 33.3% 66.6%, #138808 66.6% 100%);
+  border-bottom: 1px solid #1a1a1a;
+}
+
+.festival-diya-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0;
+  font-size: 14px;
+}
+
+@keyframes festival-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.festival-diya {
+  animation: festival-flicker 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festival-diya {
+    animation: none;
+  }
+}

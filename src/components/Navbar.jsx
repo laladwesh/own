@@ -4,6 +4,7 @@ import { close, menu } from "../assets";
 import { navLinks } from "../constants";
 import { scrollToSection } from "../lib/helperFunctions";
 import TuneToggle from "./TuneToggle";
+import FestivalNavBit from "../festival/FestivalNavBit";
 import { guide } from "../guide/store";
 import GithubKey from "./GithubKey";
 import { ghLink, useFollowers } from "../lib/follow";
@@ -102,6 +103,9 @@ const Navbar = () => {
           )}
         </li>
         <li>
+          <FestivalNavBit />
+        </li>
+        <li>
           <TuneToggle />
         </li>
         <li>
@@ -120,6 +124,9 @@ const Navbar = () => {
         </button>
         {toggle && (
           <ul className="nav-mobile sidebar">
+            <li>
+              <FestivalNavBit />
+            </li>
             <li>
               <TuneToggle />
             </li>

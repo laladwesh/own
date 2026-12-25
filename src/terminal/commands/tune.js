@@ -9,14 +9,14 @@ export default {
   usage: "tune human   |   tune engineer",
   example: "tune human",
   description:
-    "Turns the dial on the page. human adds plain-English help: readable versions of the technical blocks, margin notes, and short summaries. engineer is the site as it always was.",
+    "Same switch as 'View as' in the navbar. human adds plain-English help: readable versions of the technical blocks, margin notes, and short summaries. engineer is the site as it always was.",
   run(args) {
     const arg = (args[0] ?? "").toLowerCase();
     if (arg === "human" || arg === "everyone" || arg === "engineer") {
       setTune(arg === "engineer" ? "engineer" : "human");
-      return arg === "engineer" ? "tuned to engineer: the raw signal." : "tuned to human: the clean signal. margin notes are on.";
+      return arg === "engineer" ? "viewing as engineer: the raw signal." : "viewing as everyone: the clean signal. margin notes are on.";
     }
     if (arg) return h(Muted, null, "usage: tune human | tune engineer");
-    return `tuned to ${getTune()}. (tune ${getTune() === "human" ? "engineer" : "human"} to turn the dial)`;
+    return `viewing as ${getTune()}. (tune ${getTune() === "human" ? "engineer" : "human"} to switch)`;
   },
 };

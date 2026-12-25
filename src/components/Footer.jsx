@@ -7,6 +7,8 @@ import PencilNote from "./PencilNote";
 import { ghLink } from "../lib/follow";
 import { BUILD } from "../lib/deploy";
 import { siteCountFor } from "../fullstack/mesh";
+import DiyaRow from "../festival/DiyaRow";
+import FestivalPencilNote from "../festival/FestivalPencilNote";
 
 // A pixel heart in the same style as the daemon, drawn in the ink colour.
 const HEART = [
@@ -71,6 +73,8 @@ const Footer = () => {
         <PencilNote id="mesh" />
         network seed: {BUILD.sha} &middot; {siteCountFor(typeof window !== "undefined" ? window.innerWidth : 1280)} nodes &middot; re-drawn on every deploy
       </p>
+      <DiyaRow />
+      <FestivalPencilNote />
     </footer>
   );
 };

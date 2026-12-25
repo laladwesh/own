@@ -1,6 +1,7 @@
 import { h } from "../h.js";
 import { Muted, Run } from "../ui.jsx";
 import { Chai } from "../funUi.jsx";
+import { currentFestival } from "../../festival/festivalStore.js";
 
 export default {
   name: "make",
@@ -23,6 +24,7 @@ export default {
     }
     if (target === "chai") {
       ctx.discover?.("chai");
+      if (currentFestival()?.id === "christmas") return h("span", null, "make hot chocolate: brewed. stay warm \u2744\ufe0f");
       return h(Chai);
     }
     if (!target) return h(Muted, null, "make: *** No targets specified. Stop.");

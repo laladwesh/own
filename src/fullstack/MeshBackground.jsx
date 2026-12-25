@@ -4,6 +4,7 @@ import { BUILD } from "../lib/deploy";
 import { loadStatus } from "../lib/status";
 import { getPresence, subscribePresence } from "../presence/store";
 import { getChaos, subscribeChaos } from "../chaos/chaosStore";
+import { currentFestival } from "../festival/festivalStore";
 import { setTraffic } from "./trafficStore";
 import {
   mulberry32,
@@ -359,12 +360,16 @@ const MeshBackground = () => {
         packets.splice(i, 1);
       }
     };
+    const TRICOLOUR = ["#ff9933", "#ffffff", "#138808"];
     const ambientPacketTick = (now) => {
       if (reduced() || now - lastAmbientPacketTs < AMBIENT_PACKET_INTERVAL_MS) return;
       lastAmbientPacketTs = now;
       const n = ambient.length;
       if (!n) return;
-      spawnPacketFrom(Math.floor(Math.random() * n), PACKET_AMBIENT_COLOR, 3 + Math.floor(Math.random() * 4));
+      const festival = currentFestival();
+      const flag = festival?.id === "independence" || festival?.id === "republic";
+      const color = flag ? TRICOLOUR[Math.floor(Math.random() * 3)] : PACKET_AMBIENT_COLOR;
+      spawnPacketFrom(Math.floor(Math.random() * n), color, 3 + Math.floor(Math.random() * 4));
     };
 
     // ───── broadcast: BFS over the precomputed graph from the nearest site to (x,y) ─────
@@ -489,16 +494,34 @@ const MeshBackground = () => {
         const y = p.fromY + (p.toY - p.fromY) * t;
         ctx.fillStyle = p.color;
         ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+        if (p.color === "#ffffff") {
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x - 1.5, y - 1.5, 3, 3);
+        }
       }
 
-      // dots: ambient (blue/pink every 4th), services (status colour), visitors (plain), cursor invisible
+      // dots: ambient (blue/pink every 4th, or tiny flickering diyas during Diwali), services
+      // (status colour), visitors (plain), cursor invisible
+      const festival = currentFestival();
+      const diwali = festival?.id === "diwali" && !reduced();
       for (let i = 0; i < ambient.length; i++) {
         const x = points[i * 2];
         const y = points[i * 2 + 1];
-        ctx.fillStyle = i % 4 === 0 ? "#ff48b0" : "#0078bf";
-        ctx.globalAlpha = 0.7;
-        ctx.fillRect(x - 2, y - 2, 4, 4);
+        if (diwali) {
+          const flicker = 0.55 + 0.35 * Math.sin(now / 220 + i * 1.7);
+          ctx.fillStyle = "#e8a33d";
+          ctx.globalAlpha = flicker;
+          ctx.beginPath();
+          ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = i % 4 === 0 ? "#ff48b0" : "#0078bf";
+          ctx.globalAlpha = 0.7;
+          ctx.fillRect(x - 2, y - 2, 4, 4);
+        }
       }
+      ctx.globalAlpha = 1;
       const deadIdx = deadServiceIndex();
       for (let i = 0; i < services.length; i++) {
         const idx = serviceStart() + i;
@@ -715,6 +738,15 @@ const MeshBackground = () => {
       const hit = hoveredServiceAt(e.clientX, e.clientY);
       if (hit) {
         window.dispatchEvent(new CustomEvent(MESH_SCROLL_TO_SERVICE_EVENT, { detail: { name: hit.service.name } }));
+        return;
+      }
+      if (currentFestival()?.id === "holi" && !reduced() && delaunay) {
+        const HOLI_COLORS = ["#ff48b0", "#3e8e7e", "#e8a33d", "#0078bf"];
+        const centre = delaunay.find(e.clientX, worldY);
+        const cells = new Set([centre, ...(neighborLists[centre] ?? [])]);
+        const nowP = performance.now();
+        cells.forEach((idx) => pulses.push({ index: idx, start: nowP, dur: 3000, color: HOLI_COLORS[Math.floor(Math.random() * HOLI_COLORS.length)], maxAlpha: 0.22 }));
+        ensureLoop();
         return;
       }
       broadcastFrom(e.clientX, worldY);
