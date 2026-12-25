@@ -2,10 +2,12 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Box, Text, useApp, useInput } from "ink";
 import { fetchData } from "./fetchData.js";
 import { openUrl } from "./openUrl.js";
+import { LOGO_LINES } from "./logo.js";
 
 const h = React.createElement;
 const AMBER = "yellow";
 const GRAPHITE = "gray";
+const NARROW_COLUMNS = 70;
 
 const MENU = [
   { id: "caseStudies", label: "Case studies" },
@@ -14,17 +16,36 @@ const MENU = [
   { id: "contact", label: "Contact" },
 ];
 
-const Header = ({ data }) =>
-  h(
+// Logo on the left, name/role/next/highlight to the right (two columns, like the website's own
+// neofetch) — stacked instead if the terminal is narrower than 70 columns.
+const Header = ({ data }) => {
+  const columns = process.stdout.columns || 80;
+  const narrow = columns < NARROW_COLUMNS;
+  const logo = h(
     Box,
-    { flexDirection: "column", marginBottom: 1 },
-    h(Text, { color: AMBER, bold: true }, "AG"),
-    data && h(Text, { bold: true }, data.name),
-    data && h(Text, { color: GRAPHITE }, data.role),
-    data?.next && h(Text, { color: AMBER }, `next: ${data.next.role} @ ${data.next.company}`)
+    { flexDirection: "column", marginRight: narrow ? 0 : 2, marginBottom: narrow ? 1 : 0 },
+    ...LOGO_LINES.map((line, i) => h(Text, { key: i, color: AMBER }, line))
   );
+  const info = h(
+    Box,
+    { flexDirection: "column" },
+    data && h(Text, { bold: true }, data.name),
+    data && h(Text, { color: GRAPHITE }, data.roleLine ?? data.role),
+    data?.next && h(Text, { color: AMBER }, `next: ${data.next.role} @ ${data.next.company}`),
+    data?.highlight && h(Text, { color: GRAPHITE }, data.highlight)
+  );
+  return h(Box, { flexDirection: narrow ? "column" : "row", marginBottom: 1 }, logo, info);
+};
 
 const Hint = ({ text }) => h(Text, { color: GRAPHITE }, text);
+
+const StatusBar = ({ offline }) =>
+  h(
+    Box,
+    { flexDirection: "column", marginTop: 1 },
+    h(Text, null, h(Text, { color: offline ? "gray" : "green" }, "\u25cf "), offline ? "offline \u00b7 bundled copy" : "live \u00b7 avinashgupta.in"),
+    h(Hint, { text: "\u2191\u2193/j k move \u00b7 Enter open \u00b7 o browser \u00b7 q/Esc back" })
+  );
 
 const List = ({ items, selected, render }) =>
   h(
@@ -82,7 +103,10 @@ const App = () => {
     if (loading) return;
     if (key.escape || input === "q") {
       if (stack.length > 1) pop();
-      else exit();
+      else {
+        exit();
+        console.log("thanks for visiting \u00b7 avinashgupta.in");
+      }
       return;
     }
     if (input === "o") {
@@ -116,8 +140,7 @@ const App = () => {
     body = h(
       Box,
       { flexDirection: "column" },
-      h(List, { items: MENU, selected: top.idx, render: (m) => m.label }),
-      offline && h(Text, { color: "red" }, "(offline \u2014 showing the bundled copy)")
+      h(Box, { borderStyle: "round", borderColor: AMBER, paddingX: 1, flexDirection: "column" }, h(List, { items: MENU, selected: top.idx, render: (m) => m.label }))
     );
   } else if (top.screen === "caseStudies") {
     body = h(List, { items: caseStudies, selected: top.idx, render: (c) => c.title });
@@ -159,13 +182,7 @@ const App = () => {
     );
   }
 
-  return h(
-    Box,
-    { flexDirection: "column" },
-    h(Header, { data }),
-    body,
-    h(Box, { marginTop: 1 }, h(Hint, { text: "\u2191\u2193/j k move \u00b7 Enter open \u00b7 o browser \u00b7 q/Esc back" }))
-  );
+  return h(Box, { flexDirection: "column" }, h(Header, { data }), body, h(StatusBar, { offline }));
 };
 
 export default App;

@@ -24,6 +24,11 @@ const CONTACT = [
   { label: "LinkedIn", link: "https://www.linkedin.com/in/avinash-gupta-58171828a/" },
 ];
 
+// Same batch/degree shown in src/constants/profile.js's tagLine and educationList (that second
+// one lives in the same risky constants/index.js module — duplicated here for the same reason).
+const PROGRAM = "ECE '27";
+const fmtNum = (n) => n.toLocaleString("en-US");
+
 export const buildPortfolioData = () => {
   const caseStudies = loadCaseStudies()
     .map((c) => ({ slug: c.slug, title: c.title, summary: c.summary, url: `${SITE}/projects/${c.slug}` }));
@@ -40,11 +45,19 @@ export const buildPortfolioData = () => {
 
   const contact = CONTACT;
 
+  // "Lead Student Coordinator @ CCD, IIT Guwahati · ECE '27" — built from now.working (which
+  // reads "<title>, <org>"), not hand-typed.
+  const [workTitle, workOrg] = now.working.split(/,\s*/);
+  const roleLine = `${workTitle} @ ${workOrg ?? now.working} \u00b7 ${PROGRAM}`;
+  const highlight = `${fmtNum(placements.latest.placed)} placed in phase 1 \u00b7 ${fmtNum(oaCheckStats.total)} OA checks \u00b7 ${incidents.length} incidents survived`;
+
   return {
     site: SITE,
     generatedAt: new Date().toISOString(),
     name: aboutMe.name,
     role: aboutMe.tagLine,
+    roleLine,
+    highlight,
     now: { building: now.building, learning: now.learning, working: now.working, nextShort: now.nextShort, updated: now.updated },
     next: { company: next.company, team: next.team, role: next.role, location: next.location, joining: next.joining, status: next.status, website: next.website ?? null },
     caseStudies,
