@@ -53,7 +53,7 @@ const App = () => {
       .then(({ data: d, offline: off }) => {
         setData(d);
         setOffline(off);
-        if (!d) setError("Couldn't reach avinashgupta.in and no bundled copy was found.");
+        if (!d) setError("No data yet. Run `npm run build-fallback` or try again after the site is deployed.");
       })
       .finally(() => setLoading(false));
   }, []);

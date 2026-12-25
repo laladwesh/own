@@ -1,0 +1,175 @@
+{
+  "site": "https://avinashgupta.in",
+  "generatedAt": "2026-12-25T17:54:41.942Z",
+  "name": "Avinash Gupta",
+  "role": "Software Dev @ CCD, IITG | Full-Stack & AI Engineer | ECE'27 | Open Source",
+  "now": {
+    "building": "Onawie, a self-hosted mini Vercel",
+    "learning": "Kubernetes, ArgoCD, Terraform",
+    "working": "Lead Student Coordinator, CCD IIT Guwahati",
+    "nextShort": "next: DevOps Platform Engineer @ Houlihan Lokey",
+    "updated": "2026-12-22"
+  },
+  "next": {
+    "company": "Houlihan Lokey",
+    "team": "Data Strategy Group",
+    "role": "DevOps Platform Engineer",
+    "location": "Gurugram",
+    "joining": "after graduation, 2027",
+    "status": "SCHEDULED",
+    "website": "https://hl.com"
+  },
+  "caseStudies": [
+    {
+      "slug": "dday-live-portal",
+      "title": "D-Day: a live placement dashboard for the one day that matters",
+      "summary": "A real-time dashboard that kept 150+ company POCs and 1500+ students in sync on placement day, built with Socket.IO and deployed on institute servers.",
+      "url": "https://avinashgupta.in/projects/dday-live-portal"
+    },
+    {
+      "slug": "intern-portal",
+      "title": "The Intern Portal: running an institute's internship season in one system",
+      "summary": "The portal that runs internship recruitment at IIT Guwahati: six roles, SSO, CV verification, OA logistics and offers, built and shipped with CI/CD.",
+      "url": "https://avinashgupta.in/projects/intern-portal"
+    },
+    {
+      "slug": "oa-check",
+      "title": "OA Check: checking hundreds of laptops before every online assessment",
+      "summary": "How a one-line script grew into a placement-portal feature that tracks 600+ apps and clears students' laptops before every OA.",
+      "url": "https://avinashgupta.in/projects/oa-check"
+    },
+    {
+      "slug": "placement-season-2026",
+      "title": "Placement season 2026: digital walk-ins and a gated interview floor",
+      "summary": "Phase 1 of this year's season: walk-ins moved off paper, interview areas gated by live eligibility, and the backend scaled to carry both.",
+      "url": "https://avinashgupta.in/projects/placement-season-2026"
+    },
+    {
+      "slug": "status-monitor",
+      "title": "Status & Infra Monitor: watching my own production servers",
+      "summary": "A public status page and admin dashboard for the apps I run on one cloud VM: health checks, SSL expiry, metrics, audit logs and automated database backups.",
+      "url": "https://avinashgupta.in/projects/status-monitor"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "INC-008",
+      "severity": "SEV-2",
+      "title": "Companies wanted walk-ins open to everyone. The portal only allowed their own applicants.",
+      "url": "https://avinashgupta.in/incidents/INC-008"
+    },
+    {
+      "id": "INC-007",
+      "severity": "SEV-1",
+      "title": "Hundreds of offers, a webhook with no retry, and two portals that stopped agreeing",
+      "url": "https://avinashgupta.in/incidents/INC-007"
+    },
+    {
+      "id": "INC-004",
+      "severity": "SEV-1",
+      "title": "A client's store went dark, and I debugged the wrong thing twice",
+      "url": "https://avinashgupta.in/incidents/INC-004"
+    },
+    {
+      "id": "INC-002",
+      "severity": "SEV-2",
+      "title": "One online assessment, three roles, one portal that couldn't model it",
+      "url": "https://avinashgupta.in/incidents/INC-002"
+    },
+    {
+      "id": "INC-006",
+      "severity": "SEV-2",
+      "title": "The cloud account running a client's production apps wasn't mine",
+      "url": "https://avinashgupta.in/incidents/INC-006"
+    },
+    {
+      "id": "INC-001",
+      "severity": "SEV-1",
+      "title": "I deleted my own home directory on a production server",
+      "url": "https://avinashgupta.in/incidents/INC-001"
+    },
+    {
+      "id": "INC-005",
+      "severity": "SEV-2",
+      "title": "Moved a domain's DNS, and the business email quietly stopped",
+      "url": "https://avinashgupta.in/incidents/INC-005"
+    },
+    {
+      "id": "INC-003",
+      "severity": "SEV-1",
+      "title": "Our production server was logging into campus Wi-Fi every 40 seconds",
+      "url": "https://avinashgupta.in/incidents/INC-003"
+    }
+  ],
+  "notes": [
+    {
+      "slug": "building-my-own-mini-vercel",
+      "title": "Building my own mini Vercel (Onawie)",
+      "date": "2026-10",
+      "url": "https://avinashgupta.in/notes/building-my-own-mini-vercel"
+    },
+    {
+      "slug": "making-this-portfolio-not-look-ai-generated",
+      "title": "Making this portfolio not look AI-generated",
+      "date": "2026-10",
+      "url": "https://avinashgupta.in/notes/making-this-portfolio-not-look-ai-generated"
+    },
+    {
+      "slug": "mongodb-7-upgrade-and-free-backups",
+      "title": "Upgrading MongoDB to 7.0 on an ARM server, and backing it up to Google Drive",
+      "date": "2026-05",
+      "url": "https://avinashgupta.in/notes/mongodb-7-upgrade-and-free-backups"
+    },
+    {
+      "slug": "our-portal-looked-ai-generated",
+      "title": "Users said our portal looked AI-generated, so I audited the design",
+      "date": "2026-08",
+      "url": "https://avinashgupta.in/notes/our-portal-looked-ai-generated"
+    },
+    {
+      "slug": "placement-shortlist-automation",
+      "title": "A system I proposed to automate placement shortlists",
+      "date": "2026-05",
+      "url": "https://avinashgupta.in/notes/placement-shortlist-automation"
+    },
+    {
+      "slug": "reaching-a-server-behind-a-campus-firewall",
+      "title": "How I proved a campus firewall was filtering by hostname",
+      "date": "2026-08",
+      "url": "https://avinashgupta.in/notes/reaching-a-server-behind-a-campus-firewall"
+    },
+    {
+      "slug": "what-im-learning-devops",
+      "title": "What I'm learning: Kubernetes, ArgoCD and Terraform",
+      "date": "2026-10",
+      "url": "https://avinashgupta.in/notes/what-im-learning-devops"
+    }
+  ],
+  "contact": [
+    {
+      "label": "Email (Gmail)",
+      "link": "mailto:guptaavinash302@gmail.com"
+    },
+    {
+      "label": "GitHub",
+      "link": "https://github.com/laladwesh"
+    },
+    {
+      "label": "LinkedIn",
+      "link": "https://www.linkedin.com/in/avinash-gupta-58171828a/"
+    }
+  ],
+  "placements": {
+    "latest": {
+      "placed": 819,
+      "asOf": "2026-12-22"
+    },
+    "asOf": "2026-12-10"
+  },
+  "oaCheck": {
+    "total": 54605,
+    "passed": 48153,
+    "failed": 6452,
+    "asOf": "2026-12-10"
+  }
+}
