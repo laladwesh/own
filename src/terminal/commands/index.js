@@ -28,6 +28,8 @@ import chaos from "./chaos.js";
 import gravity from "./gravity.js";
 import bsod from "./bsod.js";
 import festival from "./festival.js";
+import npx from "./npx.js";
+import dig from "./dig.js";
 import resistor from "./resistor.js";
 import bin from "./bin.js";
 import hex from "./hex.js";
@@ -92,7 +94,7 @@ import gateCmd from "./gate.js";
 
 export const commands = [
   help, man, ls, cd, pwd, cat, tree, open, history, clear, autoclear, tuneCmd, explainCmd, glossaryCmd, exit,
-  whoami, neofetch, git, hire, bg, map, route, trace, xxd, tenprint, reseed, broadcast, meshCmd, traffic, festival, journalctl, incidents, ghostOa, oaCheck, agnigarh, notesCmd, nowCmd, replay, status, who, presenceCmd, wall,
+  whoami, neofetch, git, hire, bg, map, route, trace, xxd, tenprint, reseed, broadcast, meshCmd, traffic, festival, npx, dig, journalctl, incidents, ghostOa, oaCheck, agnigarh, notesCmd, nowCmd, replay, status, who, presenceCmd, wall,
   placementsCmd, gateCmd,
   kubectl, docker, gh, systemctl, helm, terraform, uptime, top,
   resistor, bin, hex, ohm,

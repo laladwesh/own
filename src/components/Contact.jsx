@@ -5,6 +5,7 @@ import SectionHeading from "./SectionHeading";
 import { Switchable, Wide, yamlLines } from "./Manifest";
 import Invite from "./Invite";
 import { GITHUB_URL, ghLink, followersText, useFollowers } from "../lib/follow";
+import OtherWaysIn from "./OtherWaysIn";
 
 const find = (label) => socialMedia.find((s) => s.label === label)?.link;
 
@@ -48,6 +49,7 @@ const Contact = () => {
         Email {aboutMe.name}
       </a>
     </p>
+    <OtherWaysIn />
   </section>
   );
 };

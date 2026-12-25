@@ -1,0 +1,40 @@
+{
+  "name": "laladwesh",
+  "version": "1.0.0",
+  "description": "Avinash Gupta's portfolio, from your terminal.",
+  "type": "module",
+  "bin": {
+    "laladwesh": "./index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "index.js",
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "build-fallback": "node scripts/build-fallback.mjs",
+    "prepublishOnly": "node scripts/build-fallback.mjs",
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "ink": "^5.0.1",
+    "react": "^18.3.1"
+  },
+  "license": "MIT",
+  "author": "Avinash Gupta <guptaavinash302@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/laladwesh/own",
+    "directory": "cli"
+  },
+  "homepage": "https://avinashgupta.in",
+  "keywords": [
+    "portfolio",
+    "cli",
+    "resume",
+    "ink"
+  ]
+}
