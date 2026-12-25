@@ -4,7 +4,7 @@
   "description": "Avinash Gupta's portfolio, from your terminal.",
   "type": "module",
   "bin": {
-    "laladwesh": "./index.js"
+    "laladwesh": "index.js"
   },
   "engines": {
     "node": ">=18"
@@ -27,7 +27,7 @@
   "author": "Avinash Gupta <guptaavinash302@gmail.com>",
   "repository": {
     "type": "git",
-    "url": "https://github.com/laladwesh/own",
+    "url": "git+https://github.com/laladwesh/own.git",
     "directory": "cli"
   },
   "homepage": "https://avinashgupta.in",
