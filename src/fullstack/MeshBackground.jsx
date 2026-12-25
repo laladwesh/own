@@ -3,6 +3,7 @@ import { Delaunay } from "d3-delaunay";
 import { BUILD } from "../lib/deploy";
 import { loadStatus } from "../lib/status";
 import { getPresence, subscribePresence } from "../presence/store";
+import { getChaos, subscribeChaos } from "../chaos/chaosStore";
 import { setTraffic } from "./trafficStore";
 import {
   mulberry32,
@@ -280,16 +281,17 @@ const MeshBackground = () => {
       }
     };
 
-    const pulseAlphaAt = (index, now) => {
-      let best = 0;
+    const pulseAt = (index, now) => {
+      let best = null;
       for (let i = pulses.length - 1; i >= 0; i--) {
         const p = pulses[i];
         if (p.index !== index) continue;
         const t = now - p.start;
         if (t < 0 || t > p.dur) continue;
-        best = Math.max(best, 0.14 * Math.sin((Math.PI * t) / p.dur));
+        const a = (p.maxAlpha ?? 0.14) * Math.sin((Math.PI * t) / p.dur);
+        if (!best || a > best.alpha) best = { alpha: a, color: p.color ?? "#ff48b0" };
       }
-      return best;
+      return best ?? { alpha: 0, color: "#ff48b0" };
     };
 
     const pruneExpiredPulses = (now) => {
@@ -298,10 +300,26 @@ const MeshBackground = () => {
       }
     };
 
+    // Chaos mode (client-side simulation only): the chosen service's node "goes dark" — no
+    // packet is ever routed through it while it's down. See src/chaos/chaosStore.js.
+    const deadServiceIndex = () => {
+      const chaos = getChaos();
+      if (chaos.phase !== "running" || !chaos.serviceName) return -1;
+      const i = services.findIndex((s) => s.name === chaos.serviceName);
+      return i === -1 ? -1 : serviceStart() + i;
+    };
+    const liveNeighbors = (idx) => {
+      const dead = deadServiceIndex();
+      const list = neighborLists[idx] ?? [];
+      return dead === -1 ? list : list.filter((j) => j !== dead);
+    };
+
     // ───── packets: precomputed neighbour lists, interpolated along the current hop, no searches ─────
     const spawnPacketFrom = (fromIdx, color, hops) => {
-      if (packets.length >= maxPackets || !neighborLists[fromIdx]?.length) return;
-      const next = neighborLists[fromIdx][Math.floor(Math.random() * neighborLists[fromIdx].length)];
+      if (fromIdx === deadServiceIndex()) return;
+      const options = liveNeighbors(fromIdx);
+      if (packets.length >= maxPackets || !options.length) return;
+      const next = options[Math.floor(Math.random() * options.length)];
       startHop(fromIdx, next, color, hops, performance.now());
       sentThisVisit++;
     };
@@ -330,12 +348,13 @@ const MeshBackground = () => {
         const t = (now - p.hopStart) / p.hopDur;
         if (t < 1) continue;
         p.hopsLeft--;
-        if (p.hopsLeft <= 0 || !neighborLists[p.toIdx]?.length) {
+        const live = liveNeighbors(p.toIdx);
+        if (p.hopsLeft <= 0 || !live.length) {
           packets.splice(i, 1);
           continue;
         }
-        const options = neighborLists[p.toIdx].filter((j) => j !== p.fromIdx);
-        const next = (options.length ? options : neighborLists[p.toIdx])[Math.floor(Math.random() * (options.length || neighborLists[p.toIdx].length))];
+        const options = live.filter((j) => j !== p.fromIdx);
+        const next = (options.length ? options : live)[Math.floor(Math.random() * (options.length || live.length))];
         startHop(p.toIdx, next, p.color, p.hopsLeft, now);
         packets.splice(i, 1);
       }
@@ -427,17 +446,17 @@ const MeshBackground = () => {
       pruneExpiredPulses(now);
       for (let i = 0; i < n; i++) {
         const g = glow.get(i)?.current ?? 0;
-        const p = pulseAlphaAt(i, now);
-        if (g < 0.003 && p < 0.003) continue;
+        const p = pulseAt(i, now);
+        if (g < 0.003 && p.alpha < 0.003) continue;
         const poly = voronoi.cellPolygon(i);
         if (!poly || !poly.length) continue;
         const cell = new Path2D();
         cell.moveTo(poly[0][0], poly[0][1]);
         for (let k = 1; k < poly.length; k++) cell.lineTo(poly[k][0], poly[k][1]);
         cell.closePath();
-        if (p >= g) {
-          ctx.fillStyle = "#ff48b0";
-          ctx.globalAlpha = p;
+        if (p.alpha >= g) {
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
         } else {
           ctx.fillStyle = HOVER_COLOR;
           ctx.globalAlpha = g;
@@ -480,12 +499,13 @@ const MeshBackground = () => {
         ctx.globalAlpha = 0.7;
         ctx.fillRect(x - 2, y - 2, 4, 4);
       }
+      const deadIdx = deadServiceIndex();
       for (let i = 0; i < services.length; i++) {
         const idx = serviceStart() + i;
         const x = points[idx * 2];
         const y = points[idx * 2 + 1];
         const svc = services[i];
-        const fill = STATUS_FILL[svc.status];
+        const fill = idx === deadIdx ? null : STATUS_FILL[svc.status];
         ctx.globalAlpha = 1;
         if (fill) {
           ctx.fillStyle = fill;
@@ -578,6 +598,21 @@ const MeshBackground = () => {
       if (total === lastOnlineTotal) return;
       lastOnlineTotal = total;
       reconcileVisitors(total);
+      ensureLoop();
+    });
+
+    // Chaos mode: once per run, flash the dead node's neighbours red for a moment.
+    let flashedForStartedAt = null;
+    const unsubChaos = subscribeChaos(() => {
+      const chaos = getChaos();
+      if (chaos.phase === "running" && chaos.startedAt !== flashedForStartedAt) {
+        const idx = deadServiceIndex();
+        if (idx !== -1) {
+          flashedForStartedAt = chaos.startedAt;
+          const now = performance.now();
+          (neighborLists[idx] ?? []).forEach((nb) => pulses.push({ index: nb, start: now, dur: 600, color: "#e5534b", maxAlpha: 0.08 }));
+        }
+      }
       ensureLoop();
     });
 

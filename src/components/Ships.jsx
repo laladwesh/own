@@ -8,6 +8,7 @@ import PencilNote from "./PencilNote";
 import { atHome } from "../constants/explain";
 import { Manifest, ModeToggle } from "./Manifest";
 import StatusRack from "./StatusRack";
+import ChaosButton from "../chaos/ChaosButton";
 import FollowDevice from "./FollowDevice";
 import DeployLine from "./DeployLine";
 
@@ -98,6 +99,7 @@ const Ships = () => {
         <AtHome text={atHome.status} />
         <PencilNote id="status" side />
         <StatusRack />
+        <ChaosButton />
       </div>
       <div className="follow-wrap">
         <FollowDevice />

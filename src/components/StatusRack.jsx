@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { agoText, loadStatus } from "../lib/status";
 import { siteDomain } from "../constants";
 import ExplainButton from "./ExplainButton";
 import { MESH_SCROLL_TO_SERVICE_EVENT } from "../fullstack/mesh";
+import { getChaos, subscribeChaos } from "../chaos/chaosStore";
 
 const POLL_MS = 60_000;
 const VENTS = 7;
@@ -58,6 +59,7 @@ const StatusRack = () => {
   const [inView, setInView] = useState(false);
   const [tabVisible, setTabVisible] = useState(() => document.visibilityState === "visible");
   const [now, setNow] = useState(() => Date.now());
+  const chaos = useSyncExternalStore(subscribeChaos, getChaos);
 
   useEffect(() => {
     const el = ref.current;
@@ -163,26 +165,30 @@ const StatusRack = () => {
               </span>
             </li>
           )}
-          {services?.map((s) => (
-            <li
-              key={s.name}
-              className="rack-unit"
-              data-service={s.name}
-              aria-label={`${s.name}: ${s.status}${s.latencyMs === null ? ", no answer" : `, ${s.latencyMs} milliseconds`}`}
-            >
-              <span className="rack-bezel" aria-hidden="true">
-                <span className={`rack-led rack-led--${LED[s.status]}`} />
-              </span>
-              <span className="rack-name" aria-hidden="true">
-                {label(s.name)}
-              </span>
-              <Vents />
-              <Heartbeat history={s.history} />
-              <span className={`rack-readout rack-readout--${s.status}`} aria-hidden="true">
-                <span>{readout(s.latencyMs)}</span>
-              </span>
-            </li>
-          ))}
+          {services?.map((s) => {
+            const simulated = chaos.phase === "running" && chaos.serviceName === s.name;
+            const status = simulated ? "down" : s.status;
+            return (
+              <li
+                key={s.name}
+                className="rack-unit"
+                data-service={s.name}
+                aria-label={`${s.name}: ${simulated ? "timeout (simulated)" : s.status}${!simulated && s.latencyMs === null ? ", no answer" : !simulated ? `, ${s.latencyMs} milliseconds` : ""}`}
+              >
+                <span className="rack-bezel" aria-hidden="true">
+                  <span className={`rack-led rack-led--${LED[status]}`} />
+                </span>
+                <span className="rack-name" aria-hidden="true">
+                  {label(s.name)}
+                </span>
+                <Vents />
+                <Heartbeat history={s.history} />
+                <span className={`rack-readout rack-readout--${status}`} aria-hidden="true">
+                  <span>{simulated ? "TIMEOUT" : readout(s.latencyMs)}</span>
+                </span>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </div>

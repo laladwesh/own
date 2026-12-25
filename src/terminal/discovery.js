@@ -53,6 +53,7 @@ export const BONUS = [
   { id: "scan", label: "got scanned" },
   { id: "follow", label: "followed the daemon home" },
   { id: "scheduled", label: "saw the scheduled deploy" },
+  { id: "chaos", label: "broke prod (on purpose)" },
 ];
 
 const found = new Set();
