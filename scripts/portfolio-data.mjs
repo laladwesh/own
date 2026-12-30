@@ -13,13 +13,15 @@ import { placements } from "../src/constants/placements.js";
 import { incidents } from "../src/lib/incidents.js";
 import { loadCaseStudies } from "./case-studies.mjs";
 import { loadNotes } from "./notes.mjs";
+import { mailto } from "../src/lib/email.js";
 
 export const SITE = siteOrigin;
 
 // Same values shown in src/constants/index.js's socialMedia — duplicated here on purpose (see
-// the import note above).
+// the import note above). The email itself comes from the shared helper, so it only lives in one
+// place in source.
 const CONTACT = [
-  { label: "Email (Gmail)", link: "mailto:guptaavinash302@gmail.com" },
+  { label: "Email", link: mailto() },
   { label: "GitHub", link: "https://github.com/laladwesh" },
   { label: "LinkedIn", link: "https://www.linkedin.com/in/avinash-gupta-58171828a/" },
 ];

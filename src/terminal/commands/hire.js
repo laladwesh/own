@@ -13,7 +13,7 @@ export default {
   example: "hire avinash",
   run(args, ctx) {
     if ((args[0] ?? "").toLowerCase() !== "avinash") return h(Muted, null, "usage: hire avinash");
-    const mail = find("Email (Gmail)");
+    const mail = find("Email");
     const subject = encodeURIComponent("Let us work together");
     ctx.openMail(`${mail}?subject=${subject}`);
     return h(Lines, {

@@ -15,7 +15,7 @@ export default {
     const [sub, name, ...rest] = args;
     if (sub !== "install" || name !== "avinash") return h(Muted, null, "usage: helm install avinash --set role=devops");
     const set = rest.join(" ").match(/role=([\w-]+)/)?.[1] ?? "devops";
-    const mail = find("Email (Gmail)");
+    const mail = find("Email");
     return h(Reveal, {
       interval: 220,
       lines: [

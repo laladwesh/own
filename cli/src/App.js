@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Box, Text, useApp, useInput } from "ink";
+import { Box, Text, useApp, useInput, useStdin } from "ink";
 import { fetchData } from "./fetchData.js";
 import { openUrl } from "./openUrl.js";
 import { LOGO_LINES } from "./logo.js";
@@ -8,6 +8,11 @@ const h = React.createElement;
 const AMBER = "yellow";
 const GRAPHITE = "gray";
 const NARROW_COLUMNS = 70;
+
+// A leftover keystroke from npx's own "Ok to proceed? (y)" prompt, or just terminal startup
+// noise, can land in our stdin the instant raw mode turns on. Ignore input for a short warm-up
+// window so it can't move the menu or quit the app before the user has actually seen it.
+const READY_DELAY_MS = 150;
 
 const MENU = [
   { id: "caseStudies", label: "Case studies" },
@@ -60,13 +65,31 @@ const List = ({ items, selected, render }) =>
     )
   );
 
+// A plain, non-interactive dump of the same content — used when stdin isn't a TTY (piped output,
+// CI, some odd Windows shells) so there's no menu to get stuck in and nothing tries to read input.
+const StaticDump = ({ data }) =>
+  h(
+    Box,
+    { flexDirection: "column" },
+    h(Header, { data }),
+    h(Text, { bold: true }, "Case studies"),
+    ...(data?.caseStudies ?? []).map((c) => h(Text, { key: c.slug }, `  ${c.title}  ${c.url}`)),
+    h(Text, { bold: true }, "Incidents"),
+    ...(data?.incidents ?? []).map((i) => h(Text, { key: i.id }, `  ${i.id}${i.severity ? ` [${i.severity}]` : ""} ${i.title}  ${i.url}`)),
+    h(Text, { bold: true }, "Contact"),
+    ...(data?.contact ?? []).map((c) => h(Text, { key: c.label }, `  ${c.label}: ${c.link}`))
+  );
+
 const App = () => {
   const { exit } = useApp();
+  const { isRawModeSupported } = useStdin();
   const [data, setData] = useState(null);
   const [offline, setOffline] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [stack, setStack] = useState([{ screen: "home", idx: 0 }]);
+  const [ready, setReady] = useState(false);
+  const [quit, setQuit] = useState(false);
   const top = stack[stack.length - 1];
 
   useEffect(() => {
@@ -78,6 +101,23 @@ const App = () => {
       })
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), READY_DELAY_MS);
+    return () => clearTimeout(t);
+  }, []);
+
+  // No TTY: nothing to read input from. Let the static dump render once data is in, then exit —
+  // never call useInput's setRawMode here, it would throw.
+  useEffect(() => {
+    if (!isRawModeSupported && !loading) exit();
+  }, [isRawModeSupported, loading, exit]);
+
+  // Quitting goes through state, not a direct exit() call, so the "thanks for visiting" line
+  // gets one real Ink render before the process actually exits.
+  useEffect(() => {
+    if (quit) exit();
+  }, [quit, exit]);
 
   const push = (screen, idx = 0) => setStack((s) => [...s, { screen, idx }]);
   const pop = () => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s));
@@ -99,40 +139,42 @@ const App = () => {
     return null;
   };
 
-  useInput((input, key) => {
-    if (loading) return;
-    if (key.escape || input === "q") {
-      if (stack.length > 1) pop();
-      else {
-        exit();
-        console.log("thanks for visiting \u00b7 avinashgupta.in");
+  useInput(
+    (input, key) => {
+      if (loading || !ready || quit) return;
+      if (key.escape || input === "q") {
+        if (stack.length > 1) pop();
+        else setQuit(true);
+        return;
       }
-      return;
-    }
-    if (input === "o") {
-      openUrl(currentUrl());
-      return;
-    }
-    const isList = ["home", "caseStudies", "incidents"].includes(top.screen);
-    if (isList && (key.downArrow || input === "j")) {
-      setIdx(Math.min(currentList.length - 1, top.idx + 1));
-      return;
-    }
-    if (isList && (key.upArrow || input === "k")) {
-      setIdx(Math.max(0, top.idx - 1));
-      return;
-    }
-    if (key.return) {
-      if (top.screen === "home") {
-        const item = MENU[top.idx];
-        if (item.id === "about" || item.id === "contact") push(item.id);
-        else push(item.id, 0);
-      } else if (top.screen === "caseStudies") push("caseStudyDetail", top.idx);
-      else if (top.screen === "incidents") push("incidentDetail", top.idx);
-    }
-  });
+      if (input === "o") {
+        openUrl(currentUrl());
+        return;
+      }
+      const isList = ["home", "caseStudies", "incidents"].includes(top.screen);
+      if (isList && (key.downArrow || input === "j")) {
+        setIdx(Math.min(currentList.length - 1, top.idx + 1));
+        return;
+      }
+      if (isList && (key.upArrow || input === "k")) {
+        setIdx(Math.max(0, top.idx - 1));
+        return;
+      }
+      if (key.return) {
+        if (top.screen === "home") {
+          const item = MENU[top.idx];
+          if (item.id === "about" || item.id === "contact") push(item.id);
+          else push(item.id, 0);
+        } else if (top.screen === "caseStudies") push("caseStudyDetail", top.idx);
+        else if (top.screen === "incidents") push("incidentDetail", top.idx);
+      }
+    },
+    { isActive: isRawModeSupported && !quit }
+  );
 
+  if (quit) return h(Text, { color: GRAPHITE }, "thanks for visiting \u00b7 avinashgupta.in");
   if (loading) return h(Box, { flexDirection: "column" }, h(Header, { data }), h(Text, null, "loading\u2026"));
+  if (!isRawModeSupported) return h(StaticDump, { data });
   if (error) return h(Box, { flexDirection: "column" }, h(Header, { data: null }), h(Text, { color: "red" }, error));
 
   let body = null;

@@ -92,6 +92,7 @@ import gti from "./gti.js";
 import follow from "./follow.js";
 import placementsCmd from "./placements.js";
 import gateCmd from "./gate.js";
+import mail from "./mail.js";
 
 export const commands = [
   help, man, ls, cd, pwd, cat, tree, open, history, clear, autoclear, tuneCmd, explainCmd, glossaryCmd, exit,
@@ -100,7 +101,7 @@ export const commands = [
   kubectl, k9s, docker, gh, systemctl, helm, terraform, uptime, top,
   resistor, bin, hex, ohm,
   grep, wc, head, sort, theme,
-  deploy, htop, ssh, tour, ping, curl, hi,
+  deploy, htop, ssh, tour, ping, curl, mail, hi,
   snake, typespeed, achievements,
   sudo, rm, date, daemonCmd, daemonsay, fortune, vim,
   kill, chmod, make, sleepCmd, attend, sl, gti, tty, follow,

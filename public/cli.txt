@@ -28,7 +28,7 @@
   [90m[36mhttps://avinashgupta.in/incidents/INC-002[0m
 
 [1m[33mcontact[0m
-  Email (Gmail): [90m[36mmailto:guptaavinash302@gmail.com[0m
+  Email: [90m[36mmailto:hello@avinashgupta.in[0m
   GitHub: [90m[36mhttps://github.com/laladwesh[0m
   LinkedIn: [90m[36mhttps://www.linkedin.com/in/avinash-gupta-58171828a/[0m
 

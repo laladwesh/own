@@ -1,4 +1,5 @@
 import { placeicon, iitg, swc, cepstrum, spirit, techniche, codingClub, ecell, lotus, nova, techboard, kriti } from "../assets";
+import { mailto } from "../lib/email.js";
 
 import {
   AiFillGithub,
@@ -729,8 +730,8 @@ export const socialMedia = [
   {
     id: "social-media-3",
     icon: AiFillMail,
-    link: "mailto:guptaavinash302@gmail.com",
-    label: "Email (Gmail)",
+    link: mailto(),
+    label: "Email",
   },
   {
     id: "social-media-5",

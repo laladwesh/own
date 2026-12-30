@@ -136,6 +136,7 @@ export const notes = {
   ships: "how this site goes live after each change",
   status: "green light means that part answered just now",
   contact: "just my contact details, set out as a list",
+  smtp: "this is just my email, shown the way two mail servers greet each other. click compose to write to me.",
   incidents: "things that broke, and how I fixed them",
   incident: "nobody is blamed: it is about what changed",
   notes: "short notes, written while I still remembered",

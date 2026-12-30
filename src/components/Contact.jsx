@@ -6,10 +6,11 @@ import { Switchable, Wide, yamlLines } from "./Manifest";
 import Invite from "./Invite";
 import { GITHUB_URL, ghLink, followersText, useFollowers } from "../lib/follow";
 import OtherWaysIn from "./OtherWaysIn";
+import SmtpHandshake from "./SmtpHandshake";
 
 const find = (label) => socialMedia.find((s) => s.label === label)?.link;
 
-const mailDraft = `${find("Email (Gmail)")}?subject=${encodeURIComponent("Let us work together")}`;
+const mailDraft = `${find("Email")}?subject=${encodeURIComponent("Let us work together")}`;
 
 const Contact = () => {
   const n = useFollowers();
@@ -49,6 +50,7 @@ const Contact = () => {
         Email {aboutMe.name}
       </a>
     </p>
+    <SmtpHandshake />
     <OtherWaysIn />
   </section>
   );

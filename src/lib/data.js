@@ -121,7 +121,7 @@ export const educationSpec = (e) => ({
 const find = (label) => socialMedia.find((s) => s.label === label)?.link;
 
 export const ports = [
-  ["email", find("Email (Gmail)")],
+  ["email", find("Email")],
   ["email-iitg", find("Email (IITG)")],
   ["linkedin", find("LinkedIn")],
   ["github", find("GitHub")],

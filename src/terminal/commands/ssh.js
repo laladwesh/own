@@ -2,7 +2,7 @@ import { h } from "../h.js";
 import { Lines, Muted, Strong } from "../ui.jsx";
 import { socialMedia } from "../../constants/index.js";
 
-const mail = socialMedia.find((s) => s.label === "Email (Gmail)")?.link;
+const mail = socialMedia.find((s) => s.label === "Email")?.link;
 
 export default {
   name: "ssh",

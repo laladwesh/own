@@ -49,12 +49,16 @@ export const Ext = ({ href, children }) => (
 );
 
 // Reveals lines one by one (used by the fake `rm -rf /`).
-export const Reveal = ({ lines, interval = 140 }) => {
+export const Reveal = ({ lines, interval = 140, onDone }) => {
   const [n, setN] = useState(0);
   useEffect(() => {
-    if (n >= lines.length) return;
+    if (n >= lines.length) {
+      onDone?.();
+      return undefined;
+    }
     const t = setTimeout(() => setN((v) => v + 1), interval);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [n, lines.length, interval]);
   return <Lines lines={lines.slice(0, n)} />;
 };

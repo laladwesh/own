@@ -3,7 +3,7 @@ import { Muted, Reveal, Run } from "../ui.jsx";
 import { Timeline } from "../funUi.jsx";
 import { socialMedia } from "../../constants/index.js";
 
-const mail = socialMedia.find((s) => s.label === "Email (Gmail)")?.link.replace("mailto:", "");
+const mail = socialMedia.find((s) => s.label === "Email")?.link.replace("mailto:", "");
 
 export default {
   name: "ping",

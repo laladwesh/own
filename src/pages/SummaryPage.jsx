@@ -44,7 +44,7 @@ const roleLines = () =>
   }).filter(Boolean);
 
 const DataSheet = () => {
-  const mail = link("Email (Gmail)")?.replace("mailto:", "");
+  const mail = link("Email")?.replace("mailto:", "");
   const linkedin = link("LinkedIn");
   const github = link("GitHub");
   const built = Object.values(caseStudies);

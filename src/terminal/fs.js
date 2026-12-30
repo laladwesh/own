@@ -117,7 +117,7 @@ export const root = dir("~", [
     extraCurricular.map((e) => file(`${slug(e.organisation.split(",")[0])}.txt`, [e.title, e.organisation, e.duration, "", e.content[0].text].join("\n")))
   ),
   dir("contact", [
-    file("email.txt", link("Email (Gmail)")?.replace("mailto:", "") ?? "", { href: link("Email (Gmail)") }),
+    file("email.txt", link("Email")?.replace("mailto:", "") ?? "", { href: link("Email") }),
     file("email-iitg.txt", link("Email (IITG)")?.replace("mailto:", "") ?? "", { href: link("Email (IITG)") }),
     file("linkedin", link("LinkedIn") ?? "", { href: link("LinkedIn") }),
     file("github", link("GitHub") ?? "", { href: link("GitHub") }),
